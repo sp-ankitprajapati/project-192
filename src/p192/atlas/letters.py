@@ -1,8 +1,9 @@
 """FDA warning letters: listing rows, letter pages, and the facts we extract from them.
 
-TODO(verify): the structure of FDA's live pages has not been checked from this repo yet.
-Run `uv run python -m p192.atlas probe` in the Codespace, then adjust `LISTING_HEADERS`,
-the date handling and the MARCS-CMS/FEI patterns against real pages saved as fixtures.
+Checked against FDA's live pages on 2026-11-06: the listing page, its JSON endpoint and 57
+letters (tests/fixtures/fda/ holds samples; CLAUDE.md "Domain notes" records what we learned).
+FDA changes its site from time to time; when a run finds no rows or no FEI numbers, save fresh
+pages with `probe` or `download` and re-check these patterns against them.
 """
 
 from __future__ import annotations

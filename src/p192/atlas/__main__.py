@@ -1,9 +1,10 @@
-"""Inspection atlas command line. Run it in the Codespace: FDA's sites need open internet.
+"""Inspection atlas command line. FDA's site needs open internet: run it in the Codespace, or
+push a branch named atlas/run-<n> to run it on GitHub Actions (see .github/atlas-run-commands.txt).
 
 uv run python -m p192.atlas probe          # fetch the listing once, report its structure
-uv run python -m p192.atlas list           # listing rows -> data/processed/*.jsonl
-uv run python -m p192.atlas fetch          # letter pages -> facts per letter
-uv run python -m p192.atlas summary        # most-cited CFR sections, overall and India
+uv run python -m p192.atlas list --search India  # listing rows -> data/processed/*.jsonl
+uv run python -m p192.atlas fetch          # drug CGMP letter pages -> facts per letter
+uv run python -m p192.atlas summary        # rules cited in violations, overall and India
 uv run python -m p192.atlas sites --country India  # one profile per facility (FEI)
 uv run python -m p192.atlas save-fixtures  # copy a few cached letters into tests
 uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
