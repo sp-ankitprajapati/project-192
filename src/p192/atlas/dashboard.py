@@ -5,9 +5,10 @@ email) and FDA_DASHBOARD_KEY in the environment; in the atlas-run workflow they 
 repository secrets. Requests are POST with a JSON body, and FDA returns at most 5,000 rows per
 response. Documented at https://datadashboard.fda.gov/oii/api/index.htm (read 2026-11-06).
 
-TODO(verify): written from FDA's documentation before any real response was seen. On the first
-real run, check the shape of ActCFRNumber, State and ProgramArea values, and whether the
-CountryName filter is accepted, then record what was found in CLAUDE.md's domain notes.
+Checked on the first real run (atlas-weekly 42208549288, 2026-11-06): the CountryName filter
+works; ActCFRNumber reads like "21 CFR 211.194(a)(2)"; State is empty for Indian plants while City
+is given; ProgramArea includes "Drugs"; CitationID is the same ID as "Cite ID" in FDA's yearly
+Inspection Observations files; the API host's robots.txt does not stop us.
 """
 
 from __future__ import annotations

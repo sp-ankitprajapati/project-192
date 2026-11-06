@@ -29,9 +29,12 @@ Update it when a piece of work lands.
   Inspection Observations file (FY2025 saved in `tests/fixtures/fda/observations/`; FY2021 to
   FY2024 on branch `atlas/run-6`). Red pen flags on 21 CFR 211.192 show the matching FDA
   observation type, its FY2025 count and rank among drug observations, and the file's URL.
-- **Form 483 citations client** (decision 0005). `atlas citations` reads FDA's Data Dashboard
-  API with the owner's credentials (repository secrets), and `sites --citations` adds each plant's
-  483 inspections to its profile, including plants with no warning letter. Tested offline only.
+- **Form 483 citations per plant** (decision 0005). `atlas citations` reads FDA's Data
+  Dashboard API with the owner's credentials (repository secrets), and `sites --citations` adds
+  each plant's 483 inspections to its profile. First real run 2026-11-06: 657 drug citations from
+  154 inspections at 143 Indian plants since September 2021; 21 CFR 211.192 is cited in 71 of the
+  154 inspections, second to 211.22 (73). With warning letters, the atlas profiles 180 Indian
+  plants, 126 of them known only from their 483s.
 - **Atlas data home** (decision 0006). The `atlas-data` branch holds the India tables, the
   letter pages and run logs; `atlas-weekly` refreshes it every Wednesday and downloads only new
   letters. Seeded from atlas run 42180018472; the first weekly run (42207491009, by hand)
@@ -41,16 +44,12 @@ Update it when a piece of work lands.
 
 ## Next, in order
 
-1. **First real Form 483 citations run**, as soon as the owner's API credentials are in the
-   repository secrets (see below): run `atlas-weekly` by hand, then check the four things
-   decision 0005 lists against the first real reply.
-2. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
+1. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
+2. Red pen could compare a report with its plant's own 483 history, now that both use FDA's
+   cite IDs (decision 0004, "Revisit when").
 
 ## Open items for the repository owner
 
-- Request FDA Data Dashboard API credentials (https://datadashboard.fda.gov/oii/api/index.htm),
-  then add the repository secrets `FDA_DASHBOARD_USER` (the registered email) and
-  `FDA_DASHBOARD_KEY` (GitHub: Settings > Secrets and variables > Actions).
 - The "Protect main" ruleset exists but is switched off (GitHub: Settings > Rules).
 - Old branches to delete (their work is merged; Claude's sessions cannot delete branches):
   `atlas/run-1` to `atlas/run-4`, `feat/atlas-warning-letters`, `feat/redpen-v0`,
