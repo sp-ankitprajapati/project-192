@@ -1,0 +1,28 @@
+{
+  "_comment": "SYNTHETIC test fixture in DataTables JSON shape; not copied from fda.gov.",
+  "draw": 1,
+  "recordsTotal": 2,
+  "recordsFiltered": 2,
+  "data": [
+    [
+      "<time datetime=\"2026-10-14T12:00:00Z\">10/14/2026</time>",
+      "<time datetime=\"2026-10-01T12:00:00Z\">10/01/2026</time>",
+      "<a href=\"/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/example-pharma-private-limited-999999-10012026\">Example Pharma Private Limited</a>",
+      "Center for Drug Evaluation and Research | CDER",
+      "CGMP/Finished Pharmaceuticals/Adulterated",
+      "",
+      "",
+      "Failure to thoroughly investigate..."
+    ],
+    {
+      "0": "08/20/2026",
+      "1": "08/11/2026",
+      "2": "<a href=\"https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/demo-api-company-777777-08112026\">Demo API Company</a>",
+      "3": "Center for Drug Evaluation and Research | CDER",
+      "4": "CGMP/Active Pharmaceutical Ingredient (API)/Adulterated",
+      "5": "",
+      "6": "",
+      "7": ""
+    }
+  ]
+}
