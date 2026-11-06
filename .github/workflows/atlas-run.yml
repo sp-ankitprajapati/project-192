@@ -31,6 +31,35 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
 
+      # Status codes FDA returns to honest clients: our own user agent, and curl's default.
+      # Never disguise the client as a browser; if FDA refuses us, use its official data feeds.
+      - name: Network check
+        run: |
+          mkdir -p docs/runs
+          UA="p192-research/0.1 (public regulatory data)"
+          BASE="https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations"
+          LISTING="$BASE/compliance-actions-and-activities/warning-letters"
+          LETTER="$BASE/warning-letters/thrive-health-and-wellness-llc-dba-thrive-health-solutions-714891-07272026"
+          check() {
+            label="$1"; url="$2"; shift 2
+            result=$(curl -s -o /tmp/body -w "%{http_code} %{content_type} %{size_download}B" \
+              --max-time 30 "$@" "$url" || echo "curl failed")
+            echo "$label: $result"
+          }
+          {
+            echo "# network check ${GITHUB_RUN_ID}, $(date -u +%FT%TZ)"
+            check "robots.txt, our UA" https://www.fda.gov/robots.txt -A "$UA"
+            echo "robots.txt first 40 lines:"; head -40 /tmp/body | sed 's/^/    /'
+            check "home page, our UA" https://www.fda.gov/ -A "$UA"
+            check "listing, our UA" "$LISTING" -A "$UA"
+            check "listing, our UA + Accept text/html" "$LISTING" -A "$UA" -H "Accept: text/html"
+            check "listing, curl default UA" "$LISTING"
+            check "listing page 2, our UA" "$LISTING?Page=2" -A "$UA"
+            check "known letter, our UA" "$LETTER" -A "$UA"
+            echo "listing response headers, our UA:"
+            curl -s -D - -o /dev/null --max-time 30 -A "$UA" "$LISTING" | head -25 | sed 's/^/    /'
+          } | tee "docs/runs/atlas-run-${GITHUB_RUN_ID}-network.txt"
+
       - name: Probe, list, fetch, summarise, save fixtures
         run: |
           mkdir -p docs/runs

@@ -77,8 +77,19 @@ def cmd_list(args: argparse.Namespace, client: PoliteClient) -> int:
     return 0 if written else 1
 
 
+class MissingInputError(Exception):
+    """An earlier step's output file is not there yet."""
+
+
+def _rows(path_arg: str, made_by: str) -> list[dict[str, Any]]:
+    path = Path(path_arg)
+    if not path.exists():
+        raise MissingInputError(f"{path} does not exist yet; run `{made_by}` first")
+    return list(read_jsonl(path))
+
+
 def cmd_fetch(args: argparse.Namespace, client: PoliteClient) -> int:
-    refs = [LetterRef(**row) for row in read_jsonl(Path(args.refs))]
+    refs = [LetterRef(**row) for row in _rows(args.refs, "list")]
     if not args.all_subjects:
         refs = [ref for ref in refs if ref.is_drug_cgmp]
     refs = refs[: args.limit]
@@ -103,7 +114,7 @@ def _top(counter: Counter[str], n: int) -> str:
 
 
 def cmd_summary(args: argparse.Namespace, client: PoliteClient) -> int:
-    rows: list[dict[str, Any]] = list(read_jsonl(Path(args.facts)))
+    rows = _rows(args.facts, "fetch")
     india = [row for row in rows if row["country"] == "India"]
     print(f"letters: {len(rows)} (India: {len(india)})")
     print("countries: " + _top(Counter(row["country"] or "unknown" for row in rows), 10))
@@ -119,7 +130,7 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
     fixture_dir = Path(args.fixture_dir)
     fixture_dir.mkdir(parents=True, exist_ok=True)
     index = []
-    for row in list(read_jsonl(Path(args.facts)))[: args.count]:
+    for row in _rows(args.facts, "fetch")[: args.count]:
         cached = client.cached(row["url"])
         if cached is None:
             print(f"not in cache, skipped: {row['url']}", file=sys.stderr)
@@ -189,6 +200,9 @@ def main(argv: list[str] | None = None, client: PoliteClient | None = None) -> i
         return 2
     except FetchError as err:
         print(f"fetch failed: {err}", file=sys.stderr)
+        return 1
+    except MissingInputError as err:
+        print(f"nothing to read: {err}", file=sys.stderr)
         return 1
 
 

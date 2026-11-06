@@ -71,6 +71,13 @@ def test_list_can_page_through_a_json_endpoint(site, make_client, tmp_path):
     ]
 
 
+def test_missing_input_fails_with_a_message_not_a_traceback(make_client, tmp_path, capsys):
+    client, _ = make_client()
+
+    assert main(["summary", "--facts", str(tmp_path / "none.jsonl")], client) == 1
+    assert "run `fetch` first" in capsys.readouterr().err
+
+
 def test_robots_block_stops_with_exit_code_2(site, make_client, tmp_path):
     site.respond("/robots.txt", "User-agent: *\nDisallow: /\n", content_type="text/plain")
     client, _ = make_client()
