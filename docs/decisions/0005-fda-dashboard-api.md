@@ -1,6 +1,6 @@
 # 0005: Per-plant Form 483 citations come from FDA's Data Dashboard API, with the owner's key
 
-Date: 2026-11-06. Status: accepted; not yet run against the real API.
+Date: 2026-11-06. Status: accepted; first real run on 2026-11-06 (atlas-weekly 42208549288).
 
 ## Decision
 
@@ -25,20 +25,23 @@ Date: 2026-11-06. Status: accepted; not yet run against the real API.
   whose 483 cites each 21 CFR section. A plant with 483 citations but no warning letter gets a
   profile of its own, which widens the atlas from warning-letter plants to inspected plants.
 
-## Unverified until the first real run
+## Checked on the first real run
 
-The client follows FDA's documentation (https://datadashboard.fda.gov/oii/api/index.htm, read
-2026-11-06); no real reply has been seen. Tests use synthetic replies shaped like FDA's examples.
-On the first run, check:
+The client was written from FDA's documentation (https://datadashboard.fda.gov/oii/api/index.htm,
+read 2026-11-06) and tested against a fake API. The first real reply (atlas-weekly 42208549288)
+settled the four open points:
 
-- that the `CountryName` filter is accepted (FDA documents `FEINumber` and date filters);
-- the form of `ActCFRNumber` (the atlas expects "21 CFR 211.192"), `State` and `ProgramArea`;
-- that `api-datadashboard.fda.gov/robots.txt` lets us in. Our client treats a 401 or 403 for
-  robots.txt as "disallow everything", so an API host that answers robots.txt that way would
-  stop the run with exit code 2. If that happens, decide it here rather than in code.
+- the `CountryName` filter is accepted: "India" since 2021-01-01 gave 1,429 citations, 657 of
+  them in drug inspections (154 inspections at 143 plants, ending 2021-09-17 to 2026-08-14);
+- `ActCFRNumber` reads like "21 CFR 211.194(a)(2)", so every drug citation maps to a section;
+  `ProgramArea` includes "Drugs"; `State` is empty for Indian plants, but `City` is given, so a
+  483-only plant gets its state from its city when the city is a hub the atlas knows;
+- the API host's robots.txt did not stop the run;
+- `CitationID` matches "Cite ID" in the yearly Inspection Observations files (114 of 114 drug
+  IDs that appear in the FY2025 file), so plant-level and national counts can be compared.
 
-Then record the answers in CLAUDE.md's domain notes and drop the `TODO(verify)` in
-`src/p192/atlas/dashboard.py`.
+The first run also showed that a letter can name other plants' FEIs. Joining 483s on every FEI
+a letter mentions counted two inspections twice, so profiles now join only on the plant's own FEI.
 
 ## First real run
 

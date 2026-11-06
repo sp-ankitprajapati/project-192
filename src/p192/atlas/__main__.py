@@ -228,7 +228,7 @@ def cmd_sites(args: argparse.Namespace, client: PoliteClient) -> int:
     with_483 = f", {inspections} inspections with a Form 483" if citations else ""
     print(f"{written} sites{scope}, {letters} letters{with_483}; profiles in {args.out}")
     for p in profiles:
-        place = p.indian_state or p.country or "country unknown"
+        place = p.indian_state or p.city or p.country or "country unknown"
         print(f"  {p.last_activity} | {p.companies[0][:42]} | {place} | {p.key}")
         if p.letters:
             cfr = ", ".join(list(p.cfr_section_counts)[:5])

@@ -161,3 +161,11 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   needs credentials requested through FDA's OII Unified Logon; requests are POST with
   `Authorization-User` and `Authorization-Key` headers, at most 5,000 rows per response.
   https://datadashboard.fda.gov/oii/api/index.htm
+- Checked on the first real reply (atlas-weekly run 42208549288, 2026-11-06): the
+  `CountryName` filter works ("India", inspections ending since 2021-01-01: 1,429 citations, 657
+  of them in ProgramArea "Drugs", from 154 inspections at 143 plants). `ActCFRNumber` reads like
+  "21 CFR 211.194(a)(2)". `State` is empty for Indian plants; `City` is given. `CitationID` is
+  the same ID as "Cite ID" in the yearly Inspection Observations files: all 114 drug citation IDs
+  that appear in the FY2025 file match its reference and short description. A letter can name
+  other plants' FEIs (Eugia 2026 names two other Eugia units), so 483 data joins a profile only
+  on the plant's own FEI. Data: `india/form483_citations.jsonl` on the `atlas-data` branch.

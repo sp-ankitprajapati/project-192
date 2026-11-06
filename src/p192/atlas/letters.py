@@ -338,7 +338,8 @@ def _site(text: str) -> tuple[str | None, str | None]:
     return None, None
 
 
-def _indian_state_in(address: str) -> str | None:
+def indian_state_in(address: str) -> str | None:
+    """The Indian state an address names: by name, older spelling, or a hub city in CITY_STATES."""
     names = INDIAN_STATES + tuple(STATE_ALIASES)
     state = _last_name_in(address, names)
     if state is None:
@@ -350,7 +351,7 @@ def _indian_state_in(address: str) -> str | None:
 def _place_in(address: str) -> tuple[str | None, str | None]:
     """Country and Indian state named in an address that ends with them, as addresses do."""
     country = _last_name_in(address, COUNTRIES)
-    state = _indian_state_in(address) if country in (None, "India") else None
+    state = indian_state_in(address) if country in (None, "India") else None
     if country is None and state is not None:
         country = "India"
     if country == "USA":

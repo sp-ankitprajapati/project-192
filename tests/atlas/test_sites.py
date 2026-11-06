@@ -80,16 +80,19 @@ def test_sites_command_filters_by_country(tmp_path, make_client, capsys):
 
 
 def _citation(inspection: str, fei: str, reference: str, date: str, firm: str = "Alpha Pharma"):
+    # FDA leaves State empty for Indian plants (run 42208549288), so the tests do too
     section = reference.split()[-1].split("(")[0] if reference.startswith("21 CFR") else None
-    return Citation(inspection, fei, firm, "Hyderabad", "Telangana", "India", date, 2025, "Drugs",
+    return Citation(inspection, fei, firm, "Hyderabad", None, "India", date, 2025, "Drugs",
                     "2027", reference, section, "short", "long")  # fmt: skip
 
 
-def test_form483_inspections_join_by_fei_and_add_plants_without_letters():
+def test_form483_inspections_join_on_each_plants_own_fei():
     citations = [
-        _citation("9001", "3009", "21 CFR 211.192", "2025-06-01"),  # Alpha's second FEI
-        _citation("9001", "3009", "21 CFR 211.22(d)", "2025-06-01"),
-        _citation("9001", "3009", "21 CFR 211.192", "2025-06-01"),  # same section twice
+        _citation("9100", "3001", "21 CFR 211.192", "2025-06-01"),  # Alpha's own plant
+        _citation("9100", "3001", "21 CFR 211.22(d)", "2025-06-01"),
+        _citation("9100", "3001", "21 CFR 211.192", "2025-06-01"),  # same section twice
+        # 3009 is named in Alpha's 2026 letter but is another plant: it keeps its own inspection
+        _citation("9001", "3009", "21 CFR 211.67(a)", "2024-11-11", firm="Alpha Unit II"),
         _citation("5005", "5555", "21 CFR 211.67(a)", "2024-02-02", firm="Delta Labs"),
     ]
 
@@ -97,13 +100,14 @@ def test_form483_inspections_join_by_fei_and_add_plants_without_letters():
 
     by_key = {p.key: p for p in profiles}
     alpha = by_key["FEI 3001"]
-    assert [i.inspection_id for i in alpha.form483_inspections] == ["9001"]
+    assert [i.inspection_id for i in alpha.form483_inspections] == ["9100"]
     assert alpha.form483_section_counts == {"211.192": 1, "211.22": 1}  # inspections, not mentions
     assert alpha.last_activity == "2026-05-02"  # the letter is newer than the inspection
+    unit_two = by_key["FEI 3009"]
+    assert [i.inspection_id for i in unit_two.form483_inspections] == ["9001"]
+    assert sum(len(p.form483_inspections) for p in profiles) == 3  # none counted twice
     delta = by_key["FEI 5555"]  # a 483 but no warning letter
-    assert (delta.companies, delta.letters, delta.indian_state) == (
-        ("Delta Labs",),
-        (),
-        "Telangana",
-    )
+    assert (delta.companies, delta.letters) == (("Delta Labs",), ())
+    # no State from FDA, so the state comes from the city, a hub the atlas knows
+    assert (delta.city, delta.indian_state) == ("Hyderabad", "Telangana")
     assert delta.last_activity == "2024-02-02"
