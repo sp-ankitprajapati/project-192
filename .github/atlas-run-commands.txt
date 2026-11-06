@@ -1,7 +1,6 @@
-# What the atlas-run workflow does: each line runs `python -m p192.atlas <line>`, in order.
-# Edit this file on an atlas/run-<n> branch to change a run. Lines starting with # are skipped.
-probe
-list
-fetch --limit 25
+# Indian sites: every letter FDA's full-text search finds for "India", then the drug CGMP ones.
+# Country is decided from each letter's own address block, not from the search.
+list --search India
+fetch --limit 60
 summary
-save-fixtures --count 3
+save-fixtures --count 100 --fixture-dir tests/fixtures/fda/run
