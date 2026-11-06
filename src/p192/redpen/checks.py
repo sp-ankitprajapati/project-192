@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
+from p192.atlas.precedents import Precedent
+from p192.redpen.precedents import PrecedentSet, load_precedents
 from p192.redpen.report import Paragraph, Report
 
 MAJOR = "major"
@@ -75,6 +77,8 @@ class Flag:
     question: str  # what the report should answer
     rules: tuple[str, ...]  # ids in p192.redpen.rules.RULES
     evidence: tuple[Evidence, ...]
+    # FDA warning letters whose findings make the same point; see p192.redpen.precedents
+    precedents: tuple[Precedent, ...] = ()
 
 
 def _excerpt(text: str) -> str:
@@ -254,7 +258,13 @@ CHECKS: tuple[Callable[[Report], list[Flag]], ...] = (
 )
 
 
-def review(report: Report) -> list[Flag]:
-    """Run every check; major flags first, then by check id."""
-    flags = [flag for check in CHECKS for flag in check(report)]
+def review(report: Report, precedents: PrecedentSet | None = None) -> list[Flag]:
+    """Run every check; major flags first, then by check id. Each flag carries its precedents
+    from the committed precedents file, or from `precedents` when given."""
+    found = load_precedents() if precedents is None else precedents
+    flags = [
+        replace(flag, precedents=found.for_check(flag.check_id))
+        for check in CHECKS
+        for flag in check(report)
+    ]
     return sorted(flags, key=lambda f: (_SEVERITY_ORDER[f.severity], f.check_id))
