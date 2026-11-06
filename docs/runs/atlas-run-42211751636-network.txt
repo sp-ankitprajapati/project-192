@@ -1,0 +1,37 @@
+# network check 42211751636, 2026-11-06T11:38:41Z
+robots.txt, our UA: 302 text/html 420B
+robots.txt first 40 lines:
+    <!DOCTYPE html>
+    <html lang="en" style="" xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+      <title>FDA Apology</title>
+        <noscript>
+          <meta id="redirect" http-equiv="refresh" content="0; url=/apology_objects/abuse-detection-apology.html">
+        </noscript>
+    </head>
+    <body>
+      <script>
+        window.location.href = "/apology_objects/excessive-requests-apology.html?0.9067cd17.1793965121.4afc3cb3";
+      </script>
+    </body>
+    </html>home page, our UA: 302 text/html 420B
+listing, our UA: 302 text/html 420B
+listing, our UA + Accept text/html: 302 text/html 420B
+listing, curl default UA: 200 text/html; charset=UTF-8 76770B
+listing page 2, our UA: 302 text/html 420B
+known letter, our UA: 302 text/html 420B
+listing response headers, our UA:
+    HTTP/2 302 
+    server: AkamaiGHost
+    mime-version: 1.0
+    content-length: 420
+    x-reference-error: 18.8e67cd17.1793965121.43ed4347
+    cache-control: no-cache, no-store, must-revalidate
+    pragma: no-cache
+    expires: 0
+    content-type: text/html
+    location: /apology_objects/abuse-detection-apology.html
+    date: Fri, 06 Nov 2026 11:38:41 GMT
+    alt-svc: h3=":443"; ma=93600
+    strict-transport-security: max-age=31536000 ; includeSubDomains ; preload
+    

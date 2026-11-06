@@ -1,0 +1,21 @@
+# atlas run 42211751636 on atlas/run-2, 2026-11-06T11:38:42Z
+
+$ python -m p192.atlas probe
+fetch failed: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters: unexpected status (HTTP 404)
+(exit code 1)
+
+$ python -m p192.atlas list
+fetch failed: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters: unexpected status (HTTP 404)
+(exit code 1)
+
+$ python -m p192.atlas fetch --limit 25
+nothing to read: data/processed/warning_letters.jsonl does not exist yet; run `list` first
+(exit code 1)
+
+$ python -m p192.atlas summary
+nothing to read: data/processed/warning_letter_facts.jsonl does not exist yet; run `fetch` first
+(exit code 1)
+
+$ python -m p192.atlas save-fixtures --count 3
+nothing to read: data/processed/warning_letter_facts.jsonl does not exist yet; run `fetch` first
+(exit code 1)
