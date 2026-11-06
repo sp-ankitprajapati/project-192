@@ -5,6 +5,7 @@ from conftest import FIXTURES
 from p192.atlas.letters import (
     FDA_BASE,
     column_map,
+    find_act_sections,
     listing_hints,
     parse_datatables_json,
     parse_letter_html,
@@ -84,3 +85,68 @@ def test_country_without_salutation_uses_start_of_text():
 def test_listing_hints_point_at_export_links():
     hints = listing_hints((SYNTHETIC / "listing.html").read_text())
     assert any(h.startswith("[.csv]") and "example-export.csv" in h for h in hints)
+
+
+RECIPIENT = """Recipient:
+
+Recipient Name
+Mr. A. Kumar
+Example Pharma Limited
+Example House, Andheri (E)
+Mumbai 400069
+Maharashtra
+India
+
+Issuing Office:
+
+Center for Drug Evaluation and Research (CDER)
+United States
+"""
+
+
+def test_site_address_wins_over_the_recipient_block():
+    body = (
+        "The FDA inspected your drug manufacturing facility, Example Pharma Limited, "
+        "FEI 3000000001, at Survey No. 5, Village Saily, Silvassa,\nDadra and Nagar Haveli and "
+        "Daman and Diu, from January 5 to 9, 2026.\n\nThis warning letter summarizes..."
+    )
+    facts = parse_letter_text("u", RECIPIENT + "\n" + body)
+
+    assert facts.site_fei == "3000000001"
+    # the line break inside the sentence is kept out; the merged territory's full name wins
+    assert facts.site_address == (
+        "Survey No. 5, Village Saily, Silvassa, Dadra and Nagar Haveli and Daman and Diu"
+    )
+    assert (facts.country, facts.indian_state) == (
+        "India",
+        "Dadra and Nagar Haveli and Daman and Diu",
+    )
+    assert facts.place_source == "site address"
+
+
+def test_bare_fei_number_and_city_only_address():
+    body = (
+        "FDA inspected your drug manufacturing facility, Example Pharma India Pvt. Ltd., "
+        "3000000002, at Village Vasana, Taluka Sanand, Ahmedabad, India, from May 1 to 5, 2026."
+    )
+    facts = parse_letter_text("u", RECIPIENT + "\n" + body)
+
+    assert facts.site_fei == "3000000002"
+    assert (facts.country, facts.indian_state) == ("India", "Gujarat")  # from the city
+
+
+def test_no_site_address_falls_back_to_the_recipient_block():
+    body = "FDA reviewed records for your facility, Example Pharma Limited, FEI 3000000003. This..."
+    facts = parse_letter_text("u", RECIPIENT + "\n" + body)
+
+    assert (facts.site_fei, facts.site_address) == ("3000000003", None)
+    assert (facts.country, facts.indian_state) == ("India", "Maharashtra")
+    assert facts.place_source == "recipient address"
+
+
+def test_act_sections_in_lists_and_with_letters():
+    text = (
+        "adulterated within the meaning of section 501(a)(2)(B) of the FD&C Act; see sections "
+        "502(a) and 505(a), and section 505G(a)(1). Not the CFR: section 211.192."
+    )
+    assert find_act_sections(text) == ["501(a)(2)(B)", "502(a)", "505(a)", "505G(a)(1)"]

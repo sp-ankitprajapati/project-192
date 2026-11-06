@@ -104,6 +104,10 @@ def test_real_letter_bangze():
         "211.34",
     )
     assert facts.ich_references == ()
+    # a records review: the letter names the site's FEI but no site address
+    assert (facts.site_fei, facts.site_address) == ("3035364398", None)
+    assert facts.place_source == "recipient address"
+    assert facts.act_sections == ("704(a)(4)", "501(a)(2)(B)", "801(a)(3)")
 
 
 def test_real_letter_jiugong_cites_a_color_additive_rule():
@@ -114,3 +118,51 @@ def test_real_letter_jiugong_cites_a_color_additive_rule():
     assert facts.fei_numbers == ("3043646847",)
     assert facts.country == "China"
     assert facts.cfr_citations == ("81.30(j)(1)", "211.22")  # FD&C Red No. 2, then the QU
+
+
+def _letter(slug: str):
+    return parse_letter_html(f"{LETTERS}/{slug}", (REAL / f"{slug}.html").read_text("utf-8"))
+
+
+def test_real_letter_sun_pharma_site_is_the_plant_not_the_head_office():
+    facts = _letter("sun-pharmaceutical-industries-ltd-636199-10162023")
+
+    assert facts.marcs_cms == "636199"
+    assert facts.site_fei == "3002809586"
+    # the letter spells the state "Gujrat"; the head office in the Recipient block is in Mumbai
+    assert (
+        facts.site_address == "Halol-Baroda Highway, Dist. Panchmahal, Halol 389350, Gujrat, India"
+    )
+    assert (facts.country, facts.indian_state) == ("India", "Gujarat")
+    assert facts.place_source == "site address"
+    assert facts.cfr_citations == (
+        "211.113(b)",
+        "211.42(c)(10)",
+        "211.63",
+        "211.192",
+        "211.67(a)",
+        "211.34",
+    )
+    assert facts.act_sections == ("501(a)(2)(B)", "801(a)(3)")
+
+
+def test_real_letter_to_a_us_head_office_about_an_indian_plant():
+    facts = _letter("viatris-inc-690897-12192024")  # Recipient: Canonsburg, PA, United States
+
+    assert facts.site_fei == "3010453141"
+    assert facts.site_address.endswith("Pithampur, Dhar, Madhya Pradesh, India")
+    assert (facts.country, facts.indian_state) == ("India", "Madhya Pradesh")
+    assert facts.cfr_citations == ("211.22(d)", "211.192", "211.34")
+
+
+def test_real_api_letter_cites_the_act_and_ich_q7_not_part_211():
+    facts = _letter("hikal-limited-709370-08202025")
+
+    assert facts.site_fei == "3003560263"
+    assert (
+        facts.site_address == "72 - 82 / A Kiadb Industrial Area, Jigani, Karnataka, 560105, India"
+    )
+    assert (facts.country, facts.indian_state) == ("India", "Karnataka")
+    assert facts.cfr_sections == ()
+    assert facts.act_sections == ("501(a)(2)(B)", "801(a)(3)")
+    assert facts.ich_references == ("Q7",)

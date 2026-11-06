@@ -39,11 +39,33 @@ COUNTRIES = (
     "Singapore", "Bangladesh", "Pakistan", "Vietnam", "Thailand", "Malaysia", "Australia",
 )  # fmt: skip
 INDIAN_STATES = (
-    "Andhra Pradesh", "Assam", "Bihar", "Chhattisgarh", "Delhi", "Goa", "Gujarat", "Haryana",
-    "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala",
-    "Madhya Pradesh", "Maharashtra", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim",
-    "Tamil Nadu", "Telangana", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+    "Andhra Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
+    "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana",
+    "Himachal Pradesh",
+    "Jammu and Kashmir", "Jharkhand", "Karnataka", "Kerala", "Madhya Pradesh", "Maharashtra",
+    "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana",
+    "Uttar Pradesh", "Uttarakhand", "West Bengal",
 )  # fmt: skip
+# Other spellings seen in letters ("Gujrat" in a 2023 letter), older names, and the two union
+# territories merged in January 2020.
+STATE_ALIASES = {
+    "Gujrat": "Gujarat", "Orissa": "Odisha", "Pondicherry": "Puducherry",
+    "Uttaranchal": "Uttarakhand", "Telengana": "Telangana",
+    "Dadra and Nagar Haveli": "Dadra and Nagar Haveli and Daman and Diu",
+    "Daman and Diu": "Dadra and Nagar Haveli and Daman and Diu",
+}  # fmt: skip
+# Cities of Indian drug-making hubs, for addresses that name no state. Only cities whose state
+# is unambiguous; matched as whole words.
+CITY_STATES = {
+    "Mumbai": "Maharashtra", "Thane": "Maharashtra", "Pune": "Maharashtra",
+    "Aurangabad": "Maharashtra", "Hyderabad": "Telangana", "Bengaluru": "Karnataka",
+    "Bangalore": "Karnataka", "Ahmedabad": "Gujarat", "Vadodara": "Gujarat", "Baroda": "Gujarat",
+    "Ankleshwar": "Gujarat", "Vapi": "Gujarat", "Chennai": "Tamil Nadu",
+    "Visakhapatnam": "Andhra Pradesh", "Baddi": "Himachal Pradesh", "Pithampur": "Madhya Pradesh",
+    "Indore": "Madhya Pradesh", "Haridwar": "Uttarakhand", "Sanand": "Gujarat",
+    "Bhiwadi": "Rajasthan", "Hosur": "Tamil Nadu",
+    "Silvassa": "Dadra and Nagar Haveli and Daman and Diu",
+}  # fmt: skip
 
 # The listing's full-text search field (verified on the live page, 2026-11-06).
 FULLTEXT_PARAM = "search_api_fulltext"
@@ -51,11 +73,29 @@ _DRUPAL_SETTINGS_RE = re.compile(
     r'<script[^>]*data-drupal-selector="drupal-settings-json"[^>]*>(.*?)</script>', re.DOTALL
 )
 _MARCS_RE = re.compile(r"MARCS-CMS\s*(?:#|No\.?|Number)?\s*:?\s*(\d{5,7})", re.IGNORECASE)
-# "FEI 3035364398" and "Facility Establishment Identifier (FEI) 3035364398" both occur
+# "FEI 3035364398" and "FDA Establishment Identifier (FEI) 3035364398" both occur
 _FEI_RE = re.compile(r"\bFEI\)?\s*(?:#|No\.?|Number)?\s*:?\s*(\d{7,10})\b")
 _US_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 # The address block sits before the salutation; this caps how far we look when there is none.
 _HEADER_FALLBACK_CHARS = 2000
+_RECIPIENT_RE = re.compile(r"\bRecipient:(.*?)\bIssuing Office", re.DOTALL)
+# The facility a letter is about: "inspected your drug manufacturing facility, <name>, FEI <n>,
+# at <address>, from <dates>", or "...for your facility, <name>, FEI <n>, at <address>. This..."
+# Some letters drop the "FEI" label and give the bare number after a comma.
+_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_FACILITY_RE = re.compile(r"\byour (?:[\w-]+ ){0,3}(?:facility|laboratory)\b")
+_SITE_NUMBER_RE = re.compile(r"(?:,\s*|\bFEI\)?\s*(?:#|No\.?|Number)?\s*:?\s*)(\d{7,10})\b")
+_SITE_NUMBER_REACH = 200  # how far after "your ... facility" the FEI may appear
+_ADDRESS_END_RE = re.compile(rf",?\s+from\s+(?:{_MONTHS})\b|\.\s+This\b|\n\s*\n")
+_ADDRESS_LEAD_RE = re.compile(r"^[\s,]*(?:located\s+)?(?:at\s+)?")
+_ADDRESS_MAX_CHARS = 300
+# FD&C Act sections in chapters V (drugs), VII (inspections, records) and VIII (imports),
+# e.g. "section 501(a)(2)(B)", "sections 501(a)(2)(B) and 502(a)", "section 505G(a)(1)".
+_ACT_SECTION = r"[578]\d{2}(?:[A-Z](?:\([a-zA-Z0-9]{1,4}\))*|(?:\([a-zA-Z0-9]{1,4}\))+)"
+_ACT_LIST_RE = re.compile(
+    rf"\bsections?\s+({_ACT_SECTION}(?:(?:,|,?\s+and|,?\s+or)\s+{_ACT_SECTION})*)"
+)
+_ACT_ONE_RE = re.compile(_ACT_SECTION)
 
 
 @dataclass(frozen=True)
@@ -82,12 +122,16 @@ class LetterFacts:
     url: str
     marcs_cms: str | None
     fei_numbers: tuple[str, ...]
-    country: str | None
+    country: str | None  # where the facility is; see place_source
     indian_state: str | None
     cfr_sections: tuple[str, ...]  # unique, reading order, e.g. ("211.192", "211.22")
     cfr_citations: tuple[str, ...]  # unique with paragraphs, e.g. ("211.22(d)",)
     ich_references: tuple[str, ...]
     text_chars: int
+    site_fei: str | None = None  # the FEI in the sentence naming the facility
+    site_address: str | None = None  # that sentence's address, verbatim
+    place_source: str | None = None  # "site address", "recipient address" or "letter header"
+    act_sections: tuple[str, ...] = ()  # FD&C Act sections, e.g. ("501(a)(2)(B)",)
 
 
 def column_map(headers: list[str]) -> dict[str, int]:
@@ -246,6 +290,12 @@ def _header_block(text: str) -> str:
     return text[:salutation] if salutation > 0 else text[:_HEADER_FALLBACK_CHARS]
 
 
+def _recipient_block(text: str) -> str | None:
+    """The "Recipient:" block of recent letters: name, title, company, then the postal address."""
+    match = _RECIPIENT_RE.search(text[: _HEADER_FALLBACK_CHARS * 2])
+    return match.group(1) if match else None
+
+
 def _first_name_in(text: str, names: tuple[str, ...]) -> str | None:
     best: tuple[int, str] | None = None
     for name in names:
@@ -255,11 +305,84 @@ def _first_name_in(text: str, names: tuple[str, ...]) -> str | None:
     return best[1] if best else None
 
 
-def parse_letter_text(url: str, text: str) -> LetterFacts:
+def _last_name_in(text: str, names: tuple[str, ...]) -> str | None:
+    """The name ending last in `text`; the longer name wins a tie ("... and Daman and Diu")."""
+    best: tuple[int, int, str] | None = None
+    for name in names:
+        for match in re.finditer(rf"\b{re.escape(name)}\b", text):
+            candidate = (match.end(), len(name), name)
+            if best is None or candidate > best:
+                best = candidate
+    return best[2] if best else None
+
+
+def _site(text: str) -> tuple[str | None, str | None]:
+    """FEI and verbatim address of the facility the letter is about, from its opening sentence."""
+    for match in _FACILITY_RE.finditer(text):
+        number = _SITE_NUMBER_RE.search(text, match.end(), match.end() + _SITE_NUMBER_REACH)
+        if number is None:
+            continue
+        tail = text[number.end() : number.end() + _ADDRESS_MAX_CHARS]
+        end = _ADDRESS_END_RE.search(tail)
+        address = _ADDRESS_LEAD_RE.sub("", tail[: end.start()] if end else tail)
+        address = " ".join(address.split()).strip(" ,.")  # line breaks inside the sentence
+        return number.group(1), address or None
+    return None, None
+
+
+def _indian_state_in(address: str) -> str | None:
+    names = INDIAN_STATES + tuple(STATE_ALIASES)
+    state = _last_name_in(address, names)
+    if state is None:
+        city = _last_name_in(address, tuple(CITY_STATES))
+        return CITY_STATES[city] if city else None
+    return STATE_ALIASES.get(state, state)
+
+
+def _place_in(address: str) -> tuple[str | None, str | None]:
+    """Country and Indian state named in an address that ends with them, as addresses do."""
+    country = _last_name_in(address, COUNTRIES)
+    state = _indian_state_in(address) if country in (None, "India") else None
+    if country is None and state is not None:
+        country = "India"
+    if country == "USA":
+        country = "United States"
+    return country, state
+
+
+def _place(text: str, site_address: str | None) -> tuple[str | None, str | None, str | None]:
+    """Where the facility is: (country, Indian state, which text said so).
+
+    The facility's own address comes first: letters to a US head office often concern a plant in
+    India. Then the "Recipient:" block (its last names win, so "Granules India Limited" in
+    Telangana stays in Telangana). Older letters have neither; there the first names before
+    the salutation are used.
+    """
+    if site_address:
+        country, state = _place_in(site_address)
+        if country:
+            return country, state, "site address"
+    block = _recipient_block(text)
+    if block is not None:
+        country, state = _place_in(block)
+        if country:
+            return country, state, "recipient address"
     header = _header_block(text)
     country = _first_name_in(header, COUNTRIES)
     if country == "USA":
         country = "United States"
+    state = _first_name_in(header, INDIAN_STATES) if country == "India" else None
+    return country, state, "letter header" if country else None
+
+
+def find_act_sections(text: str) -> list[str]:
+    """FD&C Act sections cited as "section 501(a)(2)(B)", in reading order, repeats included."""
+    return [one for match in _ACT_LIST_RE.finditer(text) for one in _ACT_ONE_RE.findall(match[1])]
+
+
+def parse_letter_text(url: str, text: str) -> LetterFacts:
+    site_fei, site_address = _site(text)
+    country, state, place_source = _place(text, site_address)
     citations = find_cfr_citations(text)
     marcs = _MARCS_RE.search(text)
     return LetterFacts(
@@ -267,11 +390,15 @@ def parse_letter_text(url: str, text: str) -> LetterFacts:
         marcs_cms=marcs.group(1) if marcs else None,
         fei_numbers=tuple(unique_in_order(m.group(1) for m in _FEI_RE.finditer(text))),
         country=country,
-        indian_state=_first_name_in(header, INDIAN_STATES) if country == "India" else None,
+        indian_state=state,
         cfr_sections=tuple(unique_in_order(c.section_key for c in citations)),
         cfr_citations=tuple(unique_in_order(c.key for c in citations)),
         ich_references=tuple(unique_in_order(r.code for r in find_ich_references(text))),
         text_chars=len(text),
+        site_fei=site_fei,
+        site_address=site_address,
+        place_source=place_source,
+        act_sections=tuple(unique_in_order(find_act_sections(text))),
     )
 
 
