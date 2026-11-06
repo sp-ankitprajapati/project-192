@@ -4,6 +4,7 @@ uv run python -m p192.atlas probe          # fetch the listing once, report its 
 uv run python -m p192.atlas list           # listing rows -> data/processed/*.jsonl
 uv run python -m p192.atlas fetch          # letter pages -> facts per letter
 uv run python -m p192.atlas summary        # most-cited CFR sections, overall and India
+uv run python -m p192.atlas sites --country India  # one profile per facility (FEI)
 uv run python -m p192.atlas save-fixtures  # copy a few cached letters into tests
 uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
 """
@@ -29,6 +30,7 @@ from p192.atlas.letters import (
     parse_letter_html,
     parse_listing_html,
 )
+from p192.atlas.sites import build_site_profiles, facts_from_row, ref_from_row
 from p192.common.http import (
     DEFAULT_CACHE_DIR,
     BlockedError,
@@ -40,6 +42,7 @@ from p192.common.jsonl import read_jsonl, write_jsonl
 
 REFS_PATH = Path("data/processed/warning_letters.jsonl")
 FACTS_PATH = Path("data/processed/warning_letter_facts.jsonl")
+SITES_PATH = Path("data/processed/sites.jsonl")
 PROBE_DIR = Path("data/raw/probe")
 FIXTURE_DIR = Path("tests/fixtures/fda")
 
@@ -117,6 +120,7 @@ def cmd_fetch(args: argparse.Namespace, client: PoliteClient) -> int:
         refs = [ref for ref in refs if ref.is_drug_cgmp]
     refs = refs[: args.limit]
     facts = []
+    from_cache = 0
     for i, ref in enumerate(refs, 1):
         try:
             response = client.get(ref.url)
@@ -125,12 +129,16 @@ def cmd_fetch(args: argparse.Namespace, client: PoliteClient) -> int:
         except (FetchError, RobotsDisallowedError) as err:
             print(f"[{i}/{len(refs)}] skipped: {err}", file=sys.stderr)
             continue
+        from_cache += response.from_cache
         fact = parse_letter_html(ref.url, response.text())
         facts.append(fact)
         sections = ", ".join(fact.cfr_sections[:5]) or "no CFR sections found"
         print(f"[{i}/{len(refs)}] {ref.company[:45]} | {fact.country} | {sections}")
     write_jsonl(Path(args.out), facts)
-    print(f"wrote {len(facts)} letters to {args.out}")
+    fetched = len(facts) - from_cache
+    print(
+        f"wrote {len(facts)} letters to {args.out} ({fetched} downloaded, {from_cache} from cache)"
+    )
     return 0 if facts else 1
 
 
@@ -144,8 +152,10 @@ def cmd_summary(args: argparse.Namespace, client: PoliteClient) -> int:
     print(f"letters: {len(rows)} (India: {len(india)})")
     print("countries: " + _top(Counter(row["country"] or "unknown" for row in rows), 10))
     for label, subset in (("all letters", rows), ("India", india)):
-        counts = Counter(section for row in subset for section in row["cfr_sections"])
-        print(f"most-cited CFR sections, {label} (letters citing each): {_top(counts, args.top)}")
+        counts = Counter(s for row in subset for s in row.get("violation_sections", []))
+        print(f"CFR sections in violation headings, {label} (letters): {_top(counts, args.top)}")
+    act = Counter(section for row in rows for section in row.get("act_sections", []))
+    print("FD&C Act sections (letters citing each): " + _top(act, args.top))
     ich = Counter(code for row in rows for code in row["ich_references"])
     print("ICH references (letters citing each): " + _top(ich, args.top))
     return 0
@@ -170,6 +180,27 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
     (fixture_dir / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     print(f"saved {len(index)} letters to {fixture_dir}; review index.json before committing")
     return 0 if index else 1
+
+
+def cmd_sites(args: argparse.Namespace, client: PoliteClient) -> int:
+    refs = [ref_from_row(row) for row in _rows(args.refs, "list")]
+    facts = [facts_from_row(row) for row in _rows(args.facts, "fetch")]
+    profiles = build_site_profiles(refs, facts)
+    if args.country:
+        profiles = [p for p in profiles if p.country == args.country]
+    written = write_jsonl(Path(args.out), profiles)
+    letters = sum(len(p.letters) for p in profiles)
+    scope = f" in {args.country}" if args.country else ""
+    print(f"{written} sites{scope}, {letters} letters; profiles in {args.out}")
+    for p in profiles:
+        place = p.indian_state or p.country or "country unknown"
+        cfr = ", ".join(list(p.cfr_section_counts)[:5])
+        act = ", ".join(list(p.act_section_counts)[:2])
+        cites = "; ".join(x for x in (cfr and f"21 CFR {cfr}", act and f"FD&C Act {act}") if x)
+        noun = "letter" if len(p.letters) == 1 else "letters"
+        print(f"  {p.last_letter_date} | {p.companies[0][:42]} | {place} | {p.key}")
+        print(f"      {len(p.letters)} {noun}; violations cite {cites or 'nothing recognised'}")
+    return 0 if written else 1
 
 
 def cmd_download(args: argparse.Namespace, client: PoliteClient) -> int:
@@ -227,6 +258,13 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures.add_argument("--country", help="only letters to sites in this country, e.g. India")
     fixtures.add_argument("--fixture-dir", default=str(FIXTURE_DIR))
     fixtures.set_defaults(handler=cmd_save_fixtures)
+
+    sites = sub.add_parser("sites", help="group letters by facility (FEI) into site profiles")
+    sites.add_argument("--refs", default=str(REFS_PATH))
+    sites.add_argument("--facts", default=str(FACTS_PATH))
+    sites.add_argument("--country", help="only sites in this country, e.g. India")
+    sites.add_argument("--out", default=str(SITES_PATH))
+    sites.set_defaults(handler=cmd_sites)
 
     download = sub.add_parser("download", help="save one URL (or FDA path) to a file, politely")
     download.add_argument("url", help="full URL, or a path on www.fda.gov")

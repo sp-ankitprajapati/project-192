@@ -27,8 +27,10 @@ USER_AGENT: str | None = None
 DEFAULT_CACHE_DIR = Path("data/raw/http_cache")
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 MAX_RETRY_DELAY_S = 120.0
-# URL fragments of block pages; landing on one ends the run (fda.gov uses Akamai "apology" pages).
+# Fragments of block-page URLs; landing on one, or getting a page that points to one, ends the
+# run. fda.gov's bot protection (Akamai) sends blocked clients to "apology" pages.
 BLOCK_PAGE_MARKERS = ("/apology_objects/",)
+BLOCK_SNIFF_BYTES = 4096  # a block page names its target near the top (meta refresh or script)
 
 
 class RobotsDisallowedError(Exception):
@@ -50,8 +52,10 @@ class BlockedError(FetchError):
     """The site's bot protection sent us to a block page. Stop; do not retry or work around it."""
 
 
-def _block_page(final_url: str) -> bool:
-    return any(marker in final_url for marker in BLOCK_PAGE_MARKERS)
+def _block_page(final_url: str, body: bytes = b"") -> bool:
+    """True when we were sent to a block page, or the reply itself is one."""
+    head = body[:BLOCK_SNIFF_BYTES].decode("utf-8", errors="replace")
+    return any(marker in final_url or marker in head for marker in BLOCK_PAGE_MARKERS)
 
 
 @dataclass(frozen=True)
@@ -176,19 +180,21 @@ class PoliteClient:
             self.network_requests += 1
             try:
                 with self.opener.open(request, timeout=self.timeout_s) as resp:
-                    if _block_page(resp.geturl()):
-                        raise BlockedError(url, resp.status, f"sent to block page {resp.geturl()}")
-                    return resp.status, resp.headers.get("Content-Type", ""), resp.read()
+                    body = resp.read()
+                    if _block_page(resp.geturl(), body):
+                        raise BlockedError(url, resp.status, f"got a block page at {resp.geturl()}")
+                    return resp.status, resp.headers.get("Content-Type", ""), body
             except urllib.error.HTTPError as err:
                 final_url = getattr(err, "filename", None) or ""
-                if _block_page(final_url):
-                    raise BlockedError(url, err.code, f"sent to block page {final_url}") from err
+                body = err.read()
+                if _block_page(final_url, body):
+                    raise BlockedError(url, err.code, f"got a block page at {final_url}") from err
                 if err.code in RETRY_STATUSES and attempt < self.max_retries:
                     self.sleep(_retry_delay(err.headers.get("Retry-After"), attempt))
                     attempt += 1
                     continue
                 content_type = err.headers.get("Content-Type", "") if err.headers else ""
-                return err.code, content_type, err.read()
+                return err.code, content_type, body
             except (urllib.error.URLError, TimeoutError) as err:
                 if attempt < self.max_retries:
                     self.sleep(_retry_delay(None, attempt))

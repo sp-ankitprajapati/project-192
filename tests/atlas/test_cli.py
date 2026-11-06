@@ -34,6 +34,9 @@ def test_probe_list_fetch_summary_and_fixtures(site, make_client, tmp_path, caps
 
     assert main(["fetch", "--refs", str(refs), "--out", str(facts)], client) == 0
     (fact,) = list(read_jsonl(facts))  # the device letter is not drug CGMP, so it is skipped
+    assert "(1 downloaded, 0 from cache)" in capsys.readouterr().out
+    assert main(["fetch", "--refs", str(refs), "--out", str(facts)], client) == 0
+    assert "(0 downloaded, 1 from cache)" in capsys.readouterr().out
     assert fact["country"] == "India"
     assert site.hits[DEVICE_LETTER] == 0
 
