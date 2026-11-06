@@ -145,3 +145,17 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   violations (Jagsonpal 2025, Madhu Instruments 2024). Checked on the 55 letters of run
   42180018472 (`src/p192/atlas/violations.py`, decision 0003).
   Example: `tests/fixtures/fda/viatris-inc-690897-12192024.html`
+- FDA's yearly "Inspection Observations" files (Excel, FY2006 to FY2025 on 2026-11-06) count
+  Form 483 observations nationally. Program-area tabs (Drugs, Devices, ...) have the columns
+  Citation Program Area, Cite ID (or "Cite Id"), Reference Number, Short Description, Long
+  Description and Frequency: one row per observation type, most cited first. References are
+  "21 CFR ..." or "FDCA ...". The Summary tab gives 483s issued per program area and the
+  inspection window; FY2021 to FY2023 put it a few columns further right. FDA says the files miss
+  483s prepared by hand. On the page, most file links are relative; FY2024's is absolute.
+  Example: `tests/fixtures/fda/observations/inspection-observations-fy2025.xlsx` (decision 0004).
+  https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-references/inspection-observations
+- Per-inspection Form 483 citations (FEI, firm, address, country, inspection end date, program
+  area, Act or CFR number, short and long description) come from FDA's Data Dashboard API. It
+  needs credentials requested through FDA's OII Unified Logon; requests are POST with
+  `Authorization-User` and `Authorization-Key` headers, at most 5,000 rows per response.
+  https://datadashboard.fda.gov/oii/api/index.htm
