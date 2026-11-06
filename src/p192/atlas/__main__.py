@@ -36,6 +36,7 @@ from p192.atlas.letters import (
 )
 from p192.atlas.observations import (
     OBSERVATIONS_PAGE,
+    ObservationFormatError,
     ObservationYear,
     parse_observation_year,
 )
@@ -264,7 +265,7 @@ def cmd_observations(args: argparse.Namespace, client: PoliteClient) -> int:
     """Summarise one year of FDA's Inspection Observations file; reads a saved file only."""
     try:
         year = parse_observation_year(read_xlsx(args.file), args.fiscal_year, args.program)
-    except XlsxError as err:
+    except (XlsxError, ObservationFormatError) as err:
         print(f"cannot read {args.file}: {err}", file=sys.stderr)
         return 1
     issued = f"{year.form_483s_issued:,}" if year.form_483s_issued else "an unstated number of"

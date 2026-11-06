@@ -116,3 +116,12 @@ def test_command_prints_the_year_and_rebuilds_red_pens_baseline(tmp_path, make_c
     assert out.read_text("utf-8") == REDPEN_BASELINE.read_text("utf-8")
     assert json.loads(out.read_text("utf-8"))["source"]["file"] == FY2025_URL
     assert client.network_requests == 0
+
+
+def test_command_reports_an_unexpected_layout_without_a_traceback(tmp_path, make_client, capsys):
+    path = tmp_path / "other.xlsx"
+    make_xlsx(path, {"Devices": xlsx_row(1, {"A": "Frequency"})})
+    client, _ = make_client()
+
+    assert main(["observations", "--file", str(path), "--fiscal-year", "2025"], client) == 1
+    assert "no 'Drugs' tab" in capsys.readouterr().err
