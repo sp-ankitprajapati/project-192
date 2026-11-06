@@ -1,7 +1,8 @@
-# What the atlas-run workflow does: each line runs `python -m p192.atlas <line>`, in order.
-# Edit this file on an atlas/run-<n> branch to change a run. Lines starting with # are skipped.
-probe
-list
-fetch --limit 25
-summary
-save-fixtures --count 3
+# Form 483 national totals: FDA's yearly "Inspection Observations" spreadsheets, FY2021 to
+# FY2025, plus the page that links them (for provenance). Links read from the page 2026-11-06.
+download https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-references/inspection-observations --to tests/fixtures/fda/observations/inspection-observations.html
+download https://www.fda.gov/media/190190/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2025.xlsx
+download https://www.fda.gov/media/185090/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2024.xlsx
+download https://www.fda.gov/media/174101/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2023.xlsx
+download https://www.fda.gov/media/163420/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2022.xlsx
+download https://www.fda.gov/media/153238/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2021.xlsx
