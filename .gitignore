@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Data: never committed. Public downloads can be re-fetched;
+# private data never enters this repo at all.
+data/*
+!data/README.md
+
+# Secrets
+.env
+.env.*
+secrets/
+
+# Claude Code personal (not shared) files
+.claude/settings.local.json
+CLAUDE.local.md
+
+# OS / editor
+.DS_Store

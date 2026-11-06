@@ -1,1 +1,21 @@
-# project-192
+# Project 192
+
+AI investigation desk for drug-plant quality teams. Phase 0: an inspection atlas built from public
+FDA data, and a "red pen" that critiques de-identified investigations the way an inspector would.
+
+## Develop
+
+Everything runs in GitHub Codespaces; nothing is installed on a laptop.
+
+1. **Code > Codespaces > Create codespace on main** (or connect from VS Code with the GitHub
+   Codespaces extension).
+2. Wait for setup to finish: Python 3.12, uv, GitHub CLI and Claude Code install automatically.
+3. Open the Claude Code panel (Spark icon) and sign in.
+
+```bash
+uv run pytest -q          # tests
+uv run ruff check . --fix # lint
+uv run ruff format .      # format
+```
+
+Read `CLAUDE.md` before contributing; its data rules are not optional.
