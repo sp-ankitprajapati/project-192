@@ -36,6 +36,11 @@ jobs:
           restore-keys: fda-http-cache-
 
       - name: Run the atlas commands
+        env:
+          # FDA Data Dashboard API credentials, for `citations` (decision 0005). GitHub hides
+          # secrets in its own logs; the atlas never prints them into the committed run log.
+          FDA_DASHBOARD_USER: ${{ secrets.FDA_DASHBOARD_USER }}
+          FDA_DASHBOARD_KEY: ${{ secrets.FDA_DASHBOARD_KEY }}
         run: |
           set -f  # URLs in the commands file contain [ ] and ?, which must not be globbed
           mkdir -p docs/runs

@@ -29,15 +29,17 @@ Update it when a piece of work lands.
   Inspection Observations file (FY2025 saved in `tests/fixtures/fda/observations/`; FY2021 to
   FY2024 on branch `atlas/run-6`). Red pen flags on 21 CFR 211.192 show the matching FDA
   observation type, its FY2025 count and rank among drug observations, and the file's URL.
+- **Form 483 citations client** (decision 0005). `atlas citations` reads FDA's Data Dashboard
+  API with the owner's credentials (repository secrets), and `sites --citations` adds each plant's
+  483 inspections to its profile, including plants with no warning letter. Tested offline only.
 - **FDA downloads** run on GitHub Actions (`atlas-run`; decision 0002), because cloud Claude
   sessions on claude.ai cannot reach fda.gov.
 
 ## Next, in order
 
-1. **Per-plant Form 483 citations** from FDA's Data Dashboard API (CLAUDE.md domain notes), to
-   add each Indian plant's 483 observations to its site profile. Needs the owner's API
-   credentials as repository secrets (see below); the client can be built and tested offline
-   first.
+1. **First real Form 483 citations run**, as soon as the owner's API credentials are in the
+   repository secrets (see below). Decision 0005 gives the exact commands and the four things to
+   verify on the first reply.
 2. **A home for derived tables** that later sessions can read without re-downloading, for
    example a data branch that a scheduled `atlas-run` on main updates. Decide first and record
    it in `docs/decisions/`.
