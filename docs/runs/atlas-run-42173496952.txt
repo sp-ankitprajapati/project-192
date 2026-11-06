@@ -1,0 +1,75 @@
+# atlas run 42173496952 on atlas/run-1, 2026-11-06T06:17:38Z
+
+$ python -m p192.atlas probe
+fetch failed: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters: unexpected status (HTTP 404)
+(exit code 1)
+
+$ python -m p192.atlas list
+fetch failed: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters: unexpected status (HTTP 404)
+(exit code 1)
+
+$ python -m p192.atlas fetch --limit 25
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 196, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 186, in main
+    return args.handler(args, client)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 81, in cmd_fetch
+    refs = [LetterRef(**row) for row in read_jsonl(Path(args.refs))]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/common/jsonl.py", line 25, in read_jsonl
+    with path.open(encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/processed/warning_letters.jsonl'
+(exit code 1)
+
+$ python -m p192.atlas summary
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 196, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 186, in main
+    return args.handler(args, client)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 106, in cmd_summary
+    rows: list[dict[str, Any]] = list(read_jsonl(Path(args.facts)))
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/common/jsonl.py", line 25, in read_jsonl
+    with path.open(encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/processed/warning_letter_facts.jsonl'
+(exit code 1)
+
+$ python -m p192.atlas save-fixtures --count 3
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 196, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 186, in main
+    return args.handler(args, client)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/atlas/__main__.py", line 122, in cmd_save_fixtures
+    for row in list(read_jsonl(Path(args.facts)))[: args.count]:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/project-192/project-192/src/p192/common/jsonl.py", line 25, in read_jsonl
+    with path.open(encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'data/processed/warning_letter_facts.jsonl'
+(exit code 1)
