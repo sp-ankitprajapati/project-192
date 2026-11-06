@@ -15,7 +15,7 @@ from dataclasses import dataclass, field, replace
 from typing import Any
 
 from p192.atlas.dashboard import Citation
-from p192.atlas.letters import INDIAN_STATES, STATE_ALIASES, LetterFacts, LetterRef
+from p192.atlas.letters import LetterFacts, LetterRef, indian_state_in
 
 
 @dataclass(frozen=True)
@@ -50,6 +50,7 @@ class SiteProfile:
     cfr_section_counts: dict[str, int]  # violation-heading section -> letters, most first
     act_section_counts: dict[str, int]
     form483_inspections: tuple[Form483Inspection, ...] = ()  # newest first
+    city: str | None = None  # from FDA's citations, for plants known only from them
     # 21 CFR section -> inspections whose 483 cites it, most first
     form483_section_counts: dict[str, int] = field(default_factory=dict)
 
@@ -148,8 +149,12 @@ def _with_form483(profiles: list[SiteProfile], citations: Iterable[Citation]) ->
         return profiles
     result, matched = [], set()
     for profile in profiles:
-        own = [c for fei in profile.fei_numbers for c in by_fei.get(fei, [])]
-        matched.update(fei for fei in profile.fei_numbers if fei in by_fei)
+        # Join on the plant's own FEI only: a letter can name other plants' FEIs (Eugia's 2026
+        # letter names two other Eugia units), and their inspections are not this plant's.
+        fei = profile.key.removeprefix("FEI ") if profile.key.startswith("FEI ") else None
+        own = by_fei.get(fei, []) if fei else []
+        if own:
+            matched.add(fei)
         inspections, counts = _inspections(own)
         result.append(
             replace(profile, form483_inspections=inspections, form483_section_counts=counts)
@@ -170,6 +175,7 @@ def _with_form483(profiles: list[SiteProfile], citations: Iterable[Citation]) ->
                 ),
                 country=newest.country,
                 indian_state=_state(newest) if newest.country == "India" else None,
+                city=newest.city,
                 letters=(),
                 cfr_section_counts={},
                 act_section_counts={},
@@ -204,11 +210,9 @@ def _inspections(citations: list[Citation]) -> tuple[tuple[Form483Inspection, ..
 
 
 def _state(citation: Citation) -> str | None:
-    """An Indian state name as FDA gives it, normalised to our names; codes are not guessed."""
-    state = citation.state or ""
-    if state in INDIAN_STATES:
-        return state
-    return STATE_ALIASES.get(state)
+    """FDA leaves State empty for Indian plants (checked on run 42208549288), so the state comes
+    from FDA's State when given, else from the city when it is a hub city we know; never guessed."""
+    return indian_state_in(" ".join(x for x in (citation.state, citation.city) if x))
 
 
 def _counts(per_letter: Iterable[tuple[str, ...]]) -> dict[str, int]:
