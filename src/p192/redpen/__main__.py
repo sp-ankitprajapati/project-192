@@ -8,12 +8,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
 from p192.atlas.precedents import Precedent
 from p192.redpen.checks import Flag, review
 from p192.redpen.form483 import Form483Baseline, load_form483
+from p192.redpen.history import (
+    HistoryError,
+    PlantHistory,
+    flag_json,
+    flag_lines,
+    load_history,
+    summary_lines,
+)
 from p192.redpen.precedents import PrecedentSet, load_precedents
 from p192.redpen.report import Report, load_report
 from p192.redpen.rules import RULES
@@ -105,6 +114,8 @@ def format_text(
     flags: list[Flag],
     found: PrecedentSet | None = None,
     baseline: Form483Baseline | None = None,
+    history: PlantHistory | None = None,
+    atlas_dir: Path | None = None,
 ) -> str:
     found = load_precedents() if found is None else found
     baseline = load_form483() if baseline is None else baseline
@@ -114,6 +125,8 @@ def format_text(
         f"Red pen: {report.doc_id}, {len(report.paragraphs)} paragraphs, "
         f"{len(flags)} flag(s) ({majors} major, {len(flags) - majors} minor)"
     ]
+    if history is not None:
+        lines += summary_lines(history, atlas_dir or Path("."))
     for flag in flags:
         lines += ["", f"[{flag.severity.upper()}] {flag.check_id} {flag.title}"]
         lines.append(f"  Why: {flag.explanation}")
@@ -126,6 +139,8 @@ def format_text(
             lines.append(f"  Rule: {rule.citation}, {rule.title}. {rule.url}")
         lines += precedent_lines(flag, found, shown)
         lines += form483_lines(flag, baseline)
+        if history is not None:
+            lines += flag_lines(flag.check_id, history)
     if not flags:
         lines += ["", "No flags: none of the v0 checks fired. This is not a sign-off."]
     if any(flag.check_id in found.scope.topics for flag in flags):
@@ -149,6 +164,7 @@ def to_json(
     flags: list[Flag],
     found: PrecedentSet | None = None,
     baseline: Form483Baseline | None = None,
+    history: PlantHistory | None = None,
 ) -> dict[str, object]:
     found = load_precedents() if found is None else found
     baseline = load_form483() if baseline is None else baseline
@@ -156,7 +172,16 @@ def to_json(
     return {
         "doc_id": report.doc_id,
         "paragraphs": len(report.paragraphs),
-        "flags": [{**asdict(flag), "form483": _form483_json(flag, baseline)} for flag in flags],
+        "flags": [
+            {
+                **asdict(flag),
+                "form483": _form483_json(flag, baseline),
+                "plant_history": flag_json(flag.check_id, history) if history else None,
+            }
+            for flag in flags
+        ],
+        # the plant named with --fei, as the atlas files describe it; None without --fei
+        "plant_history": asdict(history) if history else None,
         "rules": {rule_id: asdict(RULES[rule_id]) for rule_id in used},
         # what every flag's precedents are drawn from; counts are distinct letter URLs
         "precedent_scope": found.scope.as_dict(),
@@ -175,13 +200,31 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("paths", nargs="+", type=Path, help="Markdown or text reports")
     parser.add_argument("--json", action="store_true", help="print JSON instead of text")
+    parser.add_argument("--fei", help="the plant's FEI, to compare with its FDA history")
+    parser.add_argument(
+        "--atlas",
+        type=Path,
+        default=Path("data/processed"),
+        help="folder with the atlas's sites.jsonl and form483_citations.jsonl "
+        "(for example india/ on the atlas-data branch)",
+    )
     args = parser.parse_args(argv)
 
+    history = None
+    if args.fei:
+        try:
+            history = load_history(args.atlas, args.fei)
+        except HistoryError as err:
+            print(f"cannot read the plant's history: {err}", file=sys.stderr)
+            return 1
     results = []
     for path in args.paths:
         report = load_report(path)
         flags = review(report)
-        results.append(to_json(report, flags) if args.json else format_text(report, flags))
+        if args.json:
+            results.append(to_json(report, flags, history=history))
+        else:
+            results.append(format_text(report, flags, history=history, atlas_dir=args.atlas))
     if args.json:
         print(json.dumps(results, indent=2))
     else:
