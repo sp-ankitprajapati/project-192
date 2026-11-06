@@ -185,3 +185,35 @@ def test_fdas_real_robots_file_spaces_requests_30_seconds_apart(site, make_clien
 )
 def test_retry_delay(retry_after, attempt, expected):
     assert _retry_delay(retry_after, attempt) == expected
+
+
+def test_post_json_sends_headers_caches_by_body_and_never_stores_credentials(site, make_client):
+    site.respond("/api", '{"ok": 1}', content_type="application/json")
+    client, _ = make_client()
+    secret = {"Authorization-Key": "s3cret-key"}
+
+    first = client.post_json(site.base_url + "/api", {"q": 1}, secret)
+    again = client.post_json(site.base_url + "/api", {"q": 1}, secret)
+    other = client.post_json(site.base_url + "/api", {"q": 2}, secret)
+
+    assert first.body == b'{"ok": 1}' and again.from_cache and not other.from_cache
+    assert len(site.posts) == 2  # the repeated query came from the cache
+    path, headers, body = site.posts[0]
+    assert (path, body) == ("/api", b'{"q":1}')
+    assert headers["Authorization-Key"] == "s3cret-key"
+    assert headers["Content-Type"] == "application/json"
+    stored = b"".join(p.read_bytes() for p in client.cache_dir.rglob("*") if p.is_file())
+    assert b"s3cret-key" not in stored
+
+
+def test_post_json_does_not_cache_a_reply_the_check_rejects(site, make_client):
+    site.respond("/api", '{"statuscode": 401}', content_type="application/json")
+    client, _ = make_client()
+
+    def reject(response):
+        raise ValueError("refused")
+
+    for _ in range(2):
+        with pytest.raises(ValueError):
+            client.post_json(site.base_url + "/api", {"q": 1}, check=reject)
+    assert len(site.posts) == 2  # asked again: nothing was cached

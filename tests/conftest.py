@@ -77,6 +77,8 @@ class FakeSite:
     routes: dict[str, list[_Route]] = field(default_factory=dict)
     hits: Counter[str] = field(default_factory=Counter)
     user_agents: list[str] = field(default_factory=list)
+    # POST requests received: path, headers, body
+    posts: list[tuple[str, dict[str, str], bytes]] = field(default_factory=list)
 
     def respond(
         self,
@@ -95,6 +97,11 @@ def site() -> Iterator[FakeSite]:
     state = FakeSite()
 
     class Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self) -> None:  # noqa: N802 (name required by BaseHTTPRequestHandler)
+            body = self.rfile.read(int(self.headers.get("Content-Length", "0")))
+            state.posts.append((self.path, dict(self.headers.items()), body))
+            self.do_GET()
+
         def do_GET(self) -> None:  # noqa: N802 (name required by BaseHTTPRequestHandler)
             state.hits[self.path] += 1
             state.user_agents.append(self.headers.get("User-Agent", ""))

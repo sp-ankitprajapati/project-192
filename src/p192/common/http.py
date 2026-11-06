@@ -20,6 +20,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
+from typing import Any
 
 # None sends the HTTP library's own default ("Python-urllib/3.x"): honest about what we are and
 # generic. fda.gov's bot protection redirected a custom research name to a block page (2026-11-06).
@@ -126,6 +127,35 @@ class PoliteClient:
         self._write_cache(response)
         return response
 
+    def post_json(
+        self,
+        url: str,
+        payload: dict[str, Any],
+        headers: dict[str, str] | None = None,
+        check: Callable[[Response], None] | None = None,
+    ) -> Response:
+        """POST a JSON query; from the cache when the same query was sent before.
+
+        The cache key is the URL plus a hash of the body. `headers` (credentials, for example) are
+        sent but never cached or logged. `check` sees the reply first and may raise; a reply it
+        rejects is not cached, so a fixed request is retried on the next run.
+        """
+        body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        key = f"{url}#POST:{hashlib.sha256(body).hexdigest()}"
+        cached = self.cached(key)
+        if cached is not None:
+            return cached
+        self.check_robots(url)
+        sent = {"Content-Type": "application/json", **(headers or {})}
+        status, content_type, data = self._fetch(url, body, sent)
+        response = Response(key, status, content_type, _now(), data, from_cache=False)
+        if check is not None:
+            check(response)
+        if status != 200:
+            raise FetchError(url, status, "unexpected status")
+        self._write_cache(response)
+        return response
+
     def cached(self, url: str) -> Response | None:
         body_path, meta_path = self.cache_paths(url)
         if not (body_path.exists() and meta_path.exists()):
@@ -171,12 +201,16 @@ class PoliteClient:
             raise FetchError(robots_url, status, "cannot read robots.txt")
         return parser
 
-    def _fetch(self, url: str) -> tuple[int, str, bytes]:
+    def _fetch(
+        self, url: str, body: bytes | None = None, extra_headers: dict[str, str] | None = None
+    ) -> tuple[int, str, bytes]:
         attempt = 0
         while True:
             self._wait_turn(url)
             headers = {"User-Agent": self.user_agent} if self.user_agent else {}
-            request = urllib.request.Request(url, headers=headers)
+            headers.update(extra_headers or {})
+            method = "GET" if body is None else "POST"
+            request = urllib.request.Request(url, data=body, headers=headers, method=method)
             self.network_requests += 1
             try:
                 with self.opener.open(request, timeout=self.timeout_s) as resp:
