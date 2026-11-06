@@ -1,0 +1,32 @@
+{
+  "scope": "FDA warning letters to Indian drug plants found by FDA's search for 'India', May 2021 to Oct 2026, atlas run 42180018472",
+  "section": "211.192",
+  "country": "India",
+  "letters_read": 55,
+  "letters_in_scope": 54,
+  "country_sources": {
+    "site address": 52,
+    "recipient address": 2
+  },
+  "first_letter_date": "2021-05-13",
+  "last_letter_date": "2026-10-27",
+  "letters_without_numbered_violations": 2,
+  "letters_citing_section": 16,
+  "letters_with_section_violation": 15,
+  "topics": {
+    "RP001": "root cause not supported by evidence, or put down to human or analyst error",
+    "RP002": "investigation not extended to other batches or products",
+    "RP003": "investigation closed or concluded without adequate support",
+    "RP006": "out-of-specification (OOS) or other test results invalidated or retested",
+    "RP007": "corrective and preventive action (CAPA) missing or inadequate"
+  },
+  "letters_by_check": {
+    "RP001": 9,
+    "RP002": 5,
+    "RP003": 3,
+    "RP006": 4,
+    "RP007": 10
+  },
+  "records": 31,
+  "generated": "Written by `python -m p192.atlas precedents`; never edit by hand. How and when to regenerate: docs/decisions/0003-redpen-precedents.md."
+}
