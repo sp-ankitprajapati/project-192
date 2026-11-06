@@ -1,6 +1,6 @@
 # Status and next steps
 
-Updated 2026-11-06. CLAUDE.md imports this file, so every Claude Code session starts with it.
+Updated 2026-11-06, end of day. CLAUDE.md imports this file, so every Claude Code session starts with it.
 Update it when a piece of work lands.
 
 ## Done
@@ -12,9 +12,8 @@ Update it when a piece of work lands.
   one profile per plant, with the source letter for every count. `find_violations`
   (`atlas/violations.py`) splits a letter into its numbered violations.
 - **First India run.** 55 drug CGMP letters, May 2021 to October 2026; 54 concern plants in
-  India. Log: `docs/runs/atlas-run-42180018472.txt`. The 55 letter pages and the derived
-  tables (`warning_letters.jsonl`, `warning_letter_facts.jsonl`, `sites.jsonl`) are on branch
-  `atlas/run-5` only, because `data/` is gitignored.
+  India, each with its state. Log: `docs/runs/atlas-run-42180018472.txt`. The pages and tables
+  are on the `atlas-data` branch (see below) and on `atlas/run-5`.
 - **Red pen v0** (`src/p192/redpen/`). Seven deterministic checks (RP001 to RP007) on a
   de-identified investigation report; each flag names its rule and the report paragraph.
 - **Red pen precedents** (decision 0003). Flags RP001, RP002, RP003, RP006 and RP007 now carry
@@ -24,7 +23,8 @@ Update it when a piece of work lands.
   `python -m p192.atlas precedents` from the run-5 pages, and every match was checked by hand.
   RP004 and RP005 (ICH Q10) have none in v1. Of the 54 Indian-plant letters, 16 cite 21 CFR
   211.192 in violation parentheses, and in 15 it heads a numbered violation; Kenil (2025) cites
-  it only inside a quality-unit violation.
+  it only inside a quality-unit violation. Each flag quotes a different letter, the human-error
+  flag prefers one naming human or analyst error, and RP003's are marked "on a related point".
 - **Form 483 national baseline** (decision 0004). `atlas observations` reads FDA's yearly
   Inspection Observations file (FY2025 saved in `tests/fixtures/fda/observations/`; FY2021 to
   FY2024 on branch `atlas/run-6`). Red pen flags on 21 CFR 211.192 show the matching FDA
@@ -34,7 +34,8 @@ Update it when a piece of work lands.
   483 inspections to its profile, including plants with no warning letter. Tested offline only.
 - **Atlas data home** (decision 0006). The `atlas-data` branch holds the India tables, the
   letter pages and run logs; `atlas-weekly` refreshes it every Wednesday and downloads only new
-  letters. Seeded from atlas run 42180018472.
+  letters. Seeded from atlas run 42180018472; the first weekly run (42207491009, by hand)
+  downloaded no letters and made three requests to FDA.
 - **FDA downloads** run on GitHub Actions (`atlas-run`; decision 0002), because cloud Claude
   sessions on claude.ai cannot reach fda.gov.
 
@@ -51,9 +52,12 @@ Update it when a piece of work lands.
   then add the repository secrets `FDA_DASHBOARD_USER` (the registered email) and
   `FDA_DASHBOARD_KEY` (GitHub: Settings > Secrets and variables > Actions).
 - The "Protect main" ruleset exists but is switched off (GitHub: Settings > Rules).
-- Old branches to delete: `atlas/run-1` to `atlas/run-4`, `feat/atlas-warning-letters`,
-  `feat/redpen-v0`, `feat/atlas-actions-run`, `docs/status-handoff`, `feat/redpen-precedents`.
-  Keep `atlas/run-5` and `atlas/run-6`.
+- Old branches to delete (their work is merged; Claude's sessions cannot delete branches):
+  `atlas/run-1` to `atlas/run-4`, `feat/atlas-warning-letters`, `feat/redpen-v0`,
+  `feat/atlas-actions-run`, `docs/status-handoff`, `feat/redpen-precedents`,
+  `feat/form483-baseline`, `feat/dashboard-citations`, `feat/atlas-weekly`,
+  `fix/redpen-examples`, `docs/status-phase0`. Keep `atlas-data`, `atlas/run-5` (the source
+  named in decision 0003) and `atlas/run-6` (FY2021 to FY2024 Inspection Observations files).
 
 ## Working in a Claude Code cloud session (the Code tab)
 
