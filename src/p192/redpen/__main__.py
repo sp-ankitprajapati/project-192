@@ -12,6 +12,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from p192.redpen.checks import Flag, review
+from p192.redpen.form483 import Form483Baseline, load_form483
 from p192.redpen.precedents import PrecedentSet, load_precedents
 from p192.redpen.report import Report, load_report
 from p192.redpen.rules import RULES
@@ -23,6 +24,10 @@ DISCLAIMER = (
 PRECEDENT_NOTE = (
     "Precedent counts are lower bounds: letters whose findings match a fixed wording pattern, "
     "each match checked by hand (docs/decisions/0003-redpen-precedents.md)."
+)
+FORM483_NOTE = (
+    "Form 483 counts are national totals from FDA's electronic inspection tools, which FDA says "
+    "miss 483s prepared by hand (docs/decisions/0004-redpen-form483-baseline.md)."
 )
 
 
@@ -49,8 +54,33 @@ def precedent_lines(flag: Flag, found: PrecedentSet) -> list[str]:
     return lines
 
 
-def format_text(report: Report, flags: list[Flag], found: PrecedentSet | None = None) -> str:
+def form483_lines(flag: Flag, baseline: Form483Baseline) -> list[str]:
+    """How often FDA records the matching Form 483 observation nationally, with its source."""
+    found = baseline.for_check(flag.check_id)
+    if found is None:
+        return []
+    link, o = found
+    src = baseline.source
+    kind = str(src["tab"]).lower().rstrip("s")  # "Drugs" tab -> "drug"
+    issued = src["form_483s_issued"] or "an unstated number of"
+    name = f'FDA cite {o.cite_id} "{o.short_description}" ({o.reference})'
+    return [
+        f"  Form 483 baseline ({link.fit} observation): {name}, cited {o.frequency} times in "
+        f"FY{src['fiscal_year']}, rank {o.rank} of {src['observation_types']} {kind} observation "
+        f"types. Why it fits: {link.reason}.",
+        f"  Source: {src['title']}, {src['tab']} tab: {issued} {kind} 483s in FDA's system, "
+        f"inspections ending {src['inspections_window']}. {src['file']}",
+    ]
+
+
+def format_text(
+    report: Report,
+    flags: list[Flag],
+    found: PrecedentSet | None = None,
+    baseline: Form483Baseline | None = None,
+) -> str:
     found = load_precedents() if found is None else found
+    baseline = load_form483() if baseline is None else baseline
     majors = sum(f.severity == "major" for f in flags)
     lines = [
         f"Red pen: {report.doc_id}, {len(report.paragraphs)} paragraphs, "
@@ -67,27 +97,45 @@ def format_text(report: Report, flags: list[Flag], found: PrecedentSet | None = 
             rule = RULES[rule_id]
             lines.append(f"  Rule: {rule.citation}, {rule.title}. {rule.url}")
         lines += precedent_lines(flag, found)
+        lines += form483_lines(flag, baseline)
     if not flags:
         lines += ["", "No flags: none of the v0 checks fired. This is not a sign-off."]
     if any(flag.check_id in found.scope.topics for flag in flags):
         lines += ["", PRECEDENT_NOTE]
+    if any(baseline.for_check(flag.check_id) for flag in flags):
+        lines += ["", FORM483_NOTE]
     lines += ["", DISCLAIMER]
     return "\n".join(lines)
 
 
+def _form483_json(flag: Flag, baseline: Form483Baseline) -> dict[str, object] | None:
+    found = baseline.for_check(flag.check_id)
+    if found is None:
+        return None
+    link, observation = found
+    return {"fit": link.fit, "reason": link.reason, **asdict(observation)}
+
+
 def to_json(
-    report: Report, flags: list[Flag], found: PrecedentSet | None = None
+    report: Report,
+    flags: list[Flag],
+    found: PrecedentSet | None = None,
+    baseline: Form483Baseline | None = None,
 ) -> dict[str, object]:
     found = load_precedents() if found is None else found
+    baseline = load_form483() if baseline is None else baseline
     used = sorted({rule_id for flag in flags for rule_id in flag.rules})
     return {
         "doc_id": report.doc_id,
         "paragraphs": len(report.paragraphs),
-        "flags": [asdict(flag) for flag in flags],
+        "flags": [{**asdict(flag), "form483": _form483_json(flag, baseline)} for flag in flags],
         "rules": {rule_id: asdict(RULES[rule_id]) for rule_id in used},
         # what every flag's precedents are drawn from; counts are distinct letter URLs
         "precedent_scope": found.scope.as_dict(),
         "precedent_note": PRECEDENT_NOTE,
+        # the national Form 483 counts behind each flag's "form483" entry
+        "form483_source": baseline.source,
+        "form483_note": FORM483_NOTE,
         "disclaimer": DISCLAIMER,
     }
 

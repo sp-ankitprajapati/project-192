@@ -1,10 +1,12 @@
-"""Shared test helpers: fixture paths, a local fake web site, and a client wired to it."""
+"""Shared test helpers: fixture paths, a local fake web site, a client wired to it, and a
+minimal .xlsx writer."""
 
 from __future__ import annotations
 
 import http.server
 import threading
 import urllib.request
+import zipfile
 from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
@@ -15,6 +17,45 @@ import pytest
 from p192.common.http import PoliteClient
 
 FIXTURES = Path(__file__).parent / "fixtures"
+
+_XLSX_NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+_XLSX_REL_NS = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+_XLSX_PKG_NS = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
+
+
+def make_xlsx(path: Path, sheets: dict[str, str], shared: list[str] | None = None) -> None:
+    """Write a minimal .xlsx: `sheets` maps each sheet name to its <sheetData> body. The
+    second sheet's part is linked by an absolute path, as some writers do."""
+    entries = "".join(
+        f'<sheet name="{name}" sheetId="{i}" r:id="rId{i}"/>' for i, name in enumerate(sheets, 1)
+    )
+    rels = "".join(
+        f'<Relationship Id="rId{i}" Target="{"/xl/" if i == 2 else ""}worksheets/sheet{i}.xml" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet"/>'
+        for i in range(1, len(sheets) + 1)
+    )
+    workbook = f"<workbook {_XLSX_NS} {_XLSX_REL_NS}><sheets>{entries}</sheets></workbook>"
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("xl/workbook.xml", workbook)
+        archive.writestr(
+            "xl/_rels/workbook.xml.rels", f"<Relationships {_XLSX_PKG_NS}>{rels}</Relationships>"
+        )
+        for i, body in enumerate(sheets.values(), 1):
+            archive.writestr(
+                f"xl/worksheets/sheet{i}.xml",
+                f"<worksheet {_XLSX_NS}><sheetData>{body}</sheetData></worksheet>",
+            )
+        if shared is not None:
+            archive.writestr("xl/sharedStrings.xml", f"<sst {_XLSX_NS}>{''.join(shared)}</sst>")
+
+
+def xlsx_row(number: int, cells: dict[str, str]) -> str:
+    """One <row> of inline-string cells, e.g. xlsx_row(2, {"A": "Drugs", "C": "713"})."""
+    body = "".join(
+        f'<c r="{col}{number}" t="inlineStr"><is><t>{text}</t></is></c>'
+        for col, text in cells.items()
+    )
+    return f'<row r="{number}">{body}</row>'
 
 
 @dataclass

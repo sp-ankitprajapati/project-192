@@ -25,14 +25,19 @@ Update it when a piece of work lands.
   RP004 and RP005 (ICH Q10) have none in v1. Of the 54 Indian-plant letters, 16 cite 21 CFR
   211.192 in violation parentheses, and in 15 it heads a numbered violation; Kenil (2025) cites
   it only inside a quality-unit violation.
+- **Form 483 national baseline** (decision 0004). `atlas observations` reads FDA's yearly
+  Inspection Observations file (FY2025 saved in `tests/fixtures/fda/observations/`; FY2021 to
+  FY2024 on branch `atlas/run-6`). Red pen flags on 21 CFR 211.192 show the matching FDA
+  observation type, its FY2025 count and rank among drug observations, and the file's URL.
 - **FDA downloads** run on GitHub Actions (`atlas-run`; decision 0002), because cloud Claude
   sessions on claude.ai cannot reach fda.gov.
 
 ## Next, in order
 
-1. **Form 483 citation data** (Phase 0, item 1; not started). FDA publishes inspection
-   observation data by fiscal year on its "Inspection Observations" page. TODO(verify): the
-   page URL and the file columns; save a real file with `download` before writing a parser.
+1. **Per-plant Form 483 citations** from FDA's Data Dashboard API (CLAUDE.md domain notes), to
+   add each Indian plant's 483 observations to its site profile. Needs the owner's API
+   credentials as repository secrets (see below); the client can be built and tested offline
+   first.
 2. **A home for derived tables** that later sessions can read without re-downloading, for
    example a data branch that a scheduled `atlas-run` on main updates. Decide first and record
    it in `docs/decisions/`.
@@ -40,9 +45,13 @@ Update it when a piece of work lands.
 
 ## Open items for the repository owner
 
+- Request FDA Data Dashboard API credentials (https://datadashboard.fda.gov/oii/api/index.htm),
+  then add the repository secrets `FDA_DASHBOARD_USER` (the registered email) and
+  `FDA_DASHBOARD_KEY` (GitHub: Settings > Secrets and variables > Actions).
 - The "Protect main" ruleset exists but is switched off (GitHub: Settings > Rules).
 - Old branches to delete: `atlas/run-1` to `atlas/run-4`, `feat/atlas-warning-letters`,
-  `feat/redpen-v0`, `feat/atlas-actions-run`. Keep `atlas/run-5`.
+  `feat/redpen-v0`, `feat/atlas-actions-run`, `docs/status-handoff`, `feat/redpen-precedents`.
+  Keep `atlas/run-5` and `atlas/run-6`.
 
 ## Working in a Claude Code cloud session (the Code tab)
 

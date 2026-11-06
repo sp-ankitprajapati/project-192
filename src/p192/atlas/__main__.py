@@ -19,6 +19,7 @@ import json
 import sys
 import urllib.parse
 from collections import Counter
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,12 @@ from p192.atlas.letters import (
     parse_letter_html,
     parse_listing_html,
 )
+from p192.atlas.observations import (
+    OBSERVATIONS_PAGE,
+    ObservationFormatError,
+    ObservationYear,
+    parse_observation_year,
+)
 from p192.atlas.precedents import find_precedents, precedent_metadata
 from p192.atlas.sites import build_site_profiles, facts_from_row, ref_from_row
 from p192.common.html import html_to_text
@@ -44,6 +51,7 @@ from p192.common.http import (
     RobotsDisallowedError,
 )
 from p192.common.jsonl import read_jsonl, write_jsonl
+from p192.common.xlsx import XlsxError, read_xlsx
 
 REFS_PATH = Path("data/processed/warning_letters.jsonl")
 FACTS_PATH = Path("data/processed/warning_letter_facts.jsonl")
@@ -253,6 +261,63 @@ def cmd_precedents(args: argparse.Namespace, client: PoliteClient) -> int:
     return 0 if run.letters_in_scope else 1
 
 
+def cmd_observations(args: argparse.Namespace, client: PoliteClient) -> int:
+    """Summarise one year of FDA's Inspection Observations file; reads a saved file only."""
+    try:
+        year = parse_observation_year(read_xlsx(args.file), args.fiscal_year, args.program)
+    except (XlsxError, ObservationFormatError) as err:
+        print(f"cannot read {args.file}: {err}", file=sys.stderr)
+        return 1
+    issued = f"{year.form_483s_issued:,}" if year.form_483s_issued else "an unstated number of"
+    print(
+        f"FY{year.fiscal_year} {year.program_area} (inspections ending {year.inspections_window}): "
+        f"{len(year.observations)} observation types cited {year.times_cited:,} times on "
+        f"{issued} Form 483s in FDA's system"
+    )
+    print("most cited:")
+    for o in year.observations[: args.top]:
+        name = f'{o.reference} "{o.short_description}"'
+        print(f"  #{o.rank} cite {o.cite_id} {name}: {o.frequency}")
+    if args.section:
+        print(f"21 CFR {args.section}:")
+        for o in year.for_section(args.section):
+            print(f'  #{o.rank} cite {o.cite_id} "{o.short_description}": {o.frequency}')
+    if args.redpen_out:
+        if not (args.section and args.file_url):
+            print("--redpen-out needs --section and --file-url", file=sys.stderr)
+            return 1
+        out = Path(args.redpen_out)
+        out.write_text(
+            json.dumps(form483_baseline(year, args.section, args.file_url), indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(f"wrote red pen's Form 483 baseline to {out}")
+    return 0
+
+
+def form483_baseline(year: ObservationYear, section: str, file_url: str) -> dict[str, Any]:
+    """What red pen reads: one section's observations from one year's file, with its source."""
+    return {
+        "source": {
+            "title": f"FDA Inspection Observations, FY{year.fiscal_year}",
+            "page": OBSERVATIONS_PAGE,
+            "file": file_url,
+            "tab": year.program_area,
+            "fiscal_year": year.fiscal_year,
+            "inspections_window": year.inspections_window,
+            "form_483s_issued": year.form_483s_issued,
+            "observation_types": len(year.observations),
+            "times_cited": year.times_cited,
+        },
+        "section": section,
+        "observations": [asdict(o) for o in year.for_section(section)],
+        "generated": (
+            "Written by `python -m p192.atlas observations --redpen-out`; never edit by hand. "
+            "How and when to regenerate: docs/decisions/0004-redpen-form483-baseline.md."
+        ),
+    }
+
+
 def cmd_download(args: argparse.Namespace, client: PoliteClient) -> int:
     url = urllib.parse.urljoin(FDA_BASE, args.url)
     response = client.get(url)
@@ -330,6 +395,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     precedents.add_argument("--out", default=str(PRECEDENTS_PATH))
     precedents.set_defaults(handler=cmd_precedents)
+
+    observations = sub.add_parser(
+        "observations", help="summarise a saved FDA Inspection Observations file (no network)"
+    )
+    observations.add_argument("--file", required=True, help="the year's .xlsx, saved earlier")
+    observations.add_argument("--fiscal-year", type=int, required=True)
+    observations.add_argument("--program", default="Drugs", help="the tab to read")
+    observations.add_argument("--section", help="21 CFR section to list, e.g. 211.192")
+    observations.add_argument("--top", type=int, default=10)
+    observations.add_argument("--file-url", help="where FDA publishes this file (for --redpen-out)")
+    observations.add_argument("--redpen-out", help="write red pen's Form 483 baseline here")
+    observations.set_defaults(handler=cmd_observations)
 
     download = sub.add_parser("download", help="save one URL (or FDA path) to a file, politely")
     download.add_argument("url", help="full URL, or a path on www.fda.gov")

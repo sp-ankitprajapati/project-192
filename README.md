@@ -22,15 +22,22 @@ Read `CLAUDE.md` before contributing; its data rules are not optional.
 
 ## Inspection atlas
 
-Run these in the Codespace. Downloads are slow on purpose (one request every 2 seconds), respect
-robots.txt, and are cached under `data/raw/http_cache/`, so nothing is fetched twice.
+FDA's site needs open internet: run these in the Codespace, or push a branch named
+`atlas/run-<n>` to run the lines of `.github/atlas-run-commands.txt` on GitHub Actions (see
+`docs/decisions/0002-fda-downloads.md`). Downloads are slow on purpose: at least 5 seconds apart,
+and 30 for fda.gov, whose robots.txt asks for it. They respect robots.txt, stop at the first
+bot-protection page, and are cached under `data/raw/http_cache/`, so nothing is fetched twice.
 
 ```bash
 uv run python -m p192.atlas probe          # fetch FDA's warning-letter listing once, report its structure
-uv run python -m p192.atlas list           # listing rows -> data/processed/warning_letters.jsonl
-uv run python -m p192.atlas fetch --limit 25  # drug CGMP letters -> warning_letter_facts.jsonl
-uv run python -m p192.atlas summary        # most-cited CFR sections, overall and for India
+uv run python -m p192.atlas list --search India  # listing rows -> data/processed/warning_letters.jsonl
+uv run python -m p192.atlas fetch --limit 60  # drug CGMP letters -> warning_letter_facts.jsonl
+uv run python -m p192.atlas summary        # rules cited in violation headings, overall and for India
+uv run python -m p192.atlas sites --country India  # one profile per plant (FEI)
 uv run python -m p192.atlas save-fixtures  # copy 3 cached letters into tests/fixtures/fda/
+uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
+uv run python -m p192.atlas observations --file FY2025.xlsx --fiscal-year 2025 \
+  --section 211.192             # FDA's national Form 483 counts, from a saved file
 uv run python -m p192.atlas precedents --section 211.192 --country India \
   --refs ROWS.jsonl --pages SAVED_PAGES_DIR --scope "..."  # red pen precedents, offline
 ```
@@ -40,8 +47,13 @@ uv run python -m p192.atlas precedents --section 211.192 --country India \
 and when to rerun it are in `docs/decisions/0003-redpen-precedents.md`; never edit those files
 by hand.
 
-The parsers were built against synthetic fixtures (`tests/fixtures/synthetic/`). Until real FDA
-pages are saved as fixtures and the tests pass on them, treat the numbers as unverified.
+`observations` reads a saved copy of FDA's yearly "Inspection Observations" spreadsheet and, with
+`--redpen-out`, writes red pen's Form 483 baseline, `src/p192/redpen/form483.json`
+(`docs/decisions/0004-redpen-form483-baseline.md`).
+
+The parsers are tested against real FDA pages and files saved in `tests/fixtures/fda/`, with
+expected values checked by hand against the source; what was learned is in CLAUDE.md's domain
+notes.
 
 ## Red pen
 
@@ -66,3 +78,8 @@ searched, and the newest letter's own sentence with its company, FEI, MARCS-CMS 
 violation number. `--json` gives every matching record. The counts are lower bounds, because
 letters are matched by fixed wording patterns, and each match was checked by hand. RP004 and
 RP005 rest on ICH Q10 and have no precedents yet.
+
+The same five flags show a Form 483 baseline: the FDA observation type that matches the flag (or
+is related to it), how many times FDA cited it on drug Form 483s in the latest fiscal year, its
+rank among all drug observation types, and the FDA file it comes from. These are national
+counts, not per plant, and FDA notes that 483s prepared by hand are missing from them.
