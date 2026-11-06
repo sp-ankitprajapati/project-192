@@ -67,6 +67,8 @@ jobs:
             atlas sites --country India "${citations[@]}"
           } | tee "$log"
           cp data/processed/*.jsonl "$DATA/india/"
+          # metadata beside a table (where and when the data came from), when the step wrote one
+          cp data/processed/*.meta.json "$DATA/india/" 2>/dev/null || true
 
       - name: Publish to the data branch
         run: |

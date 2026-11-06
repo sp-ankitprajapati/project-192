@@ -25,10 +25,12 @@ from pathlib import Path
 from typing import Any
 
 from p192.atlas.dashboard import (
+    API_DOCS,
     CITATIONS_URL,
     KEY_ENV,
     USER_ENV,
     Citation,
+    CitationPull,
     DashboardError,
     credentials_from_env,
     fetch_citations,
@@ -269,14 +271,13 @@ def cmd_citations(args: argparse.Namespace, client: PoliteClient) -> int:
         print("give at least one of --country, --fei, --since, --until", file=sys.stderr)
         return 1
     try:
-        citations, total = fetch_citations(
-            client, credentials, filters, url=args.api_url, refresh=args.refresh
-        )
+        pull = fetch_citations(client, credentials, filters, url=args.api_url, refresh=args.refresh)
     except DashboardError as err:
         # run logs are committed, so never echo the registered email or key, even from FDA
         message = str(err).replace(credentials.key, "<key>").replace(credentials.user, "<user>")
         print(f"FDA's Data Dashboard refused the request: {message}", file=sys.stderr)
         return 1
+    citations, total = pull.citations, pull.total
     print(f"FDA reports {total if total is not None else 'no total for'} matching citations")
     if args.program_area:
         wanted = args.program_area.lower()
@@ -288,6 +289,10 @@ def cmd_citations(args: argparse.Namespace, client: PoliteClient) -> int:
     inspections = len({c.inspection_id for c in citations})
     plants = len({c.fei for c in citations})
     print(f"wrote {written} citations from {inspections} inspections at {plants} plants{span}")
+    meta = citations_metadata(args, filters, pull, citations, dates)
+    meta_path = Path(args.out).with_suffix(".meta.json")
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    print(f"scope: {meta['scope']} ({meta_path})")
     by_inspection: dict[str, set[str]] = {}
     for c in citations:
         if c.section:
@@ -295,6 +300,47 @@ def cmd_citations(args: argparse.Namespace, client: PoliteClient) -> int:
     sections = Counter(section for own in by_inspection.values() for section in own)
     print("21 CFR sections cited (inspections citing each): " + _top(sections, args.top))
     return 0
+
+
+# FDA's words on its Inspection Citation page (read 2026-11-06)
+CITATIONS_CAVEAT = (
+    "Not all inspections and their associated citations are included in the database."
+)
+CITATIONS_CAVEAT_SOURCE = (
+    "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/"
+    "inspection-references/inspection-citation"
+)
+
+
+def citations_metadata(
+    args: argparse.Namespace,
+    filters: dict[str, list[Any]],
+    pull: CitationPull,
+    kept: list[Citation],
+    dates: list[str],
+) -> dict[str, Any]:
+    """Where a citations file came from, stored once beside it; red pen prints its scope."""
+    area = f", {args.program_area} program area" if args.program_area else ""
+    where = f" in {args.country}" if args.country else ""
+    span = f" ending {dates[0]} to {dates[-1]}" if dates else ""
+    day = (pull.fetched_at or "")[:10]
+    return {
+        "scope": (
+            f"Form 483 citations from FDA's Data Dashboard{area}, inspections{where}{span}, "
+            f"retrieved {day or 'at an unrecorded time'}"
+        ),
+        "source": "FDA Data Dashboard API, inspections_citations",
+        "documentation": API_DOCS,
+        "filters": filters,
+        "program_area": args.program_area,
+        "retrieved_at": pull.fetched_at,
+        "fda_total": pull.total,
+        "citations": len(kept),
+        "inspections": len({c.inspection_id for c in kept}),
+        "plants": len({c.fei for c in kept}),
+        "caveat": CITATIONS_CAVEAT,
+        "caveat_source": CITATIONS_CAVEAT_SOURCE,
+    }
 
 
 def cmd_precedents(args: argparse.Namespace, client: PoliteClient) -> int:
