@@ -1,0 +1,19 @@
+# atlas run 42204150508 on atlas/run-6, 2026-11-06T10:38:07Z
+
+$ python -m p192.atlas download https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-references/inspection-observations --to tests/fixtures/fda/observations/inspection-observations.html
+saved 38,031 bytes (text/html; charset=UTF-8) from https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-references/inspection-observations to tests/fixtures/fda/observations/inspection-observations.html (from network)
+
+$ python -m p192.atlas download https://www.fda.gov/media/190190/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2025.xlsx
+saved 215,754 bytes (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet) from https://www.fda.gov/media/190190/download?attachment to tests/fixtures/fda/observations/inspection-observations-fy2025.xlsx (from network)
+
+$ python -m p192.atlas download https://www.fda.gov/media/185090/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2024.xlsx
+saved 187,499 bytes (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet) from https://www.fda.gov/media/185090/download?attachment to tests/fixtures/fda/observations/inspection-observations-fy2024.xlsx (from network)
+
+$ python -m p192.atlas download https://www.fda.gov/media/174101/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2023.xlsx
+saved 710,369 bytes (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet) from https://www.fda.gov/media/174101/download?attachment to tests/fixtures/fda/observations/inspection-observations-fy2023.xlsx (from network)
+
+$ python -m p192.atlas download https://www.fda.gov/media/163420/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2022.xlsx
+saved 705,874 bytes (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet) from https://www.fda.gov/media/163420/download?attachment to tests/fixtures/fda/observations/inspection-observations-fy2022.xlsx (from network)
+
+$ python -m p192.atlas download https://www.fda.gov/media/153238/download?attachment --to tests/fixtures/fda/observations/inspection-observations-fy2021.xlsx
+saved 1,511,664 bytes (application/vnd.openxmlformats-officedocument.spreadsheetml.sheet) from https://www.fda.gov/media/153238/download?attachment to tests/fixtures/fda/observations/inspection-observations-fy2021.xlsx (from network)
