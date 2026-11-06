@@ -15,6 +15,8 @@ Phase 0, November-December 2026. Only two things are in scope:
 
 Not in scope yet: drafting investigations, customer integrations, logins, UI polish, multi-tenancy.
 
+Current status, next steps and open items: @docs/status.md (update it when work lands).
+
 ## Non-negotiable rules
 
 - **No customer data in this repo or this codespace, ever.** Only public documents (FDA, EMA,
