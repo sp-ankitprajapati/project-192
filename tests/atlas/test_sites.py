@@ -1,0 +1,60 @@
+from p192.atlas.__main__ import main
+from p192.atlas.letters import LetterFacts, LetterRef
+from p192.atlas.sites import build_site_profiles
+from p192.common.jsonl import read_jsonl, write_jsonl
+
+BASE = "https://www.fda.gov/warning-letters/"
+CGMP = "CGMP/Finished Pharmaceuticals/Adulterated"
+CDER = "Center for Drug Evaluation and Research (CDER)"
+
+
+def _ref(slug: str, company: str, date: str) -> LetterRef:
+    return LetterRef(BASE + slug, company, date, date, CDER, CGMP)
+
+
+def _facts(slug: str, fei: tuple[str, ...], country: str, state: str | None, *sections: str):
+    return LetterFacts(BASE + slug, None, fei, country, state, sections, sections, (), 1000)
+
+
+REFS = [
+    _ref("alpha-2024", "Alpha Pharma Limited", "2024-03-01"),
+    _ref("alpha-2026", "Alpha Pharma Private Limited", "2026-05-02"),
+    _ref("beta-2025", "Beta Labs", "2025-01-10"),
+    _ref("gamma-2023", "Gamma API Co.", "2023-07-07"),
+]
+FACTS = [
+    _facts("alpha-2024", ("3001",), "India", "Telangana", "211.192", "211.22"),
+    _facts("alpha-2026", ("3001", "3009"), "India", "Telangana", "211.192", "211.68"),
+    _facts("beta-2025", ("4002",), "China", None, "211.84"),
+    _facts("gamma-2023", (), "India", "Gujarat", "211.100"),
+]
+
+
+def test_letters_group_by_first_fei_newest_first():
+    profiles = build_site_profiles(REFS, FACTS)
+
+    assert [p.key for p in profiles] == ["FEI 3001", "FEI 4002", "company: gamma api co."]
+    alpha = profiles[0]
+    assert alpha.companies == ("Alpha Pharma Private Limited", "Alpha Pharma Limited")
+    assert alpha.fei_numbers == ("3001", "3009")
+    assert [letter.letter_issue_date for letter in alpha.letters] == ["2026-05-02", "2024-03-01"]
+    assert alpha.cfr_section_counts == {"211.192": 2, "211.22": 1, "211.68": 1}
+    assert (alpha.country, alpha.indian_state) == ("India", "Telangana")
+    assert alpha.letters[0].url == BASE + "alpha-2026"  # every count traces to a letter URL
+
+
+def test_sites_command_filters_by_country(tmp_path, make_client, capsys):
+    refs, facts, out = tmp_path / "refs.jsonl", tmp_path / "facts.jsonl", tmp_path / "sites.jsonl"
+    write_jsonl(refs, REFS)
+    write_jsonl(facts, FACTS)
+    client, _ = make_client()
+
+    args = ["sites", "--refs", str(refs), "--facts", str(facts), "--country", "India"]
+    assert main([*args, "--out", str(out)], client) == 0
+
+    rows = list(read_jsonl(out))
+    assert [row["key"] for row in rows] == ["FEI 3001", "company: gamma api co."]
+    assert rows[0]["letters"][0]["cfr_sections"] == ["211.192", "211.68"]
+    printed = capsys.readouterr().out
+    assert "2 sites in India, 3 letters" in printed
+    assert "2026-05-02 | Alpha Pharma Private Limited | Telangana | FEI 3001" in printed

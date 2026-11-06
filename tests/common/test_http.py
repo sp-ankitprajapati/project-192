@@ -70,6 +70,21 @@ def test_block_page_served_with_200_also_stops(site, make_client):
         client.get(site.base_url + "/page")
 
 
+def test_block_page_without_a_redirect_also_stops(site, make_client):
+    # the shape fda.gov served on 2026-11-06, minus the Location header
+    page = (
+        '<html><head><title>FDA Apology</title><noscript><meta http-equiv="refresh" '
+        'content="0; url=/apology_objects/abuse-detection-apology.html"></noscript></head></html>'
+    )
+    site.respond("/page", page, status=302)
+    client, sleeps = make_client()
+
+    with pytest.raises(BlockedError):
+        client.get(site.base_url + "/page")
+    assert site.hits["/page"] == 1
+    assert sleeps == []
+
+
 def test_respects_robots_disallow(site, make_client):
     site.respond("/robots.txt", "User-agent: *\nDisallow: /private\n", content_type="text/plain")
     site.respond("/private/doc", "secret")

@@ -29,8 +29,10 @@ Not in scope yet: drafting investigations, customer integrations, logins, UI pol
 - No secrets in code or commits. Read keys from environment variables. The app's Claude API key
   is `P192_ANTHROPIC_API_KEY`, never `ANTHROPIC_API_KEY` (that name would change how Claude Code
   itself bills).
-- Scrapers: generic user agent (never a personal email), respect robots.txt, pause between
-  requests, cache every download so the same file is never fetched twice.
+- Scrapers: send the HTTP library's own default user agent (never a personal email, never a
+  disguised browser), respect robots.txt including its Crawl-delay, pause between requests,
+  cache every download so the same file is never fetched twice, and stop at the first
+  bot-protection page instead of retrying or working around it.
 
 ## Stack and commands
 
@@ -56,8 +58,9 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   `gh pr create`. Never push to `main`; CI must pass before merge.
 - For anything touching more than one or two files, write a short plan first and wait for approval.
 - Test parsers against real public samples saved as fixtures.
-- Download FDA data from the Codespace or with the `atlas-run` GitHub Actions workflow (push a
-  branch named `atlas/run-<n>`; the run log and fixtures are committed back to that branch).
+- Download FDA data from the Codespace or with the `atlas-run` GitHub Actions workflow: push a
+  branch named `atlas/run-<n>`, with `.github/atlas-run-commands.txt` listing the atlas commands
+  to run; the run log, fixtures and derived tables are committed back to that branch.
   Claude's cloud sessions on claude.ai cannot reach fda.gov (blocked by their network policy), so
   code written there is tested offline (fake local server, fixtures) and run for real elsewhere.
 - Small, typed functions. Plain dataclasses over frameworks.
@@ -97,3 +100,22 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
 - The EU's draft GMP Annex 22 (July 2025) keeps generative AI and LLMs out of critical GMP
   applications and allows them in non-critical work with qualified human review.
   https://www.pharmtech.com/view/europe-tried-to-ban-generative-ai-from-critical-gmp-the-ban-may-not-survive-it-does-not-matter-
+- fda.gov sits behind Akamai bot protection. On 2026-11-06, from GitHub Actions runners, a
+  custom research user agent got a 302 to `/apology_objects/abuse-detection-apology.html`
+  (even for robots.txt), while Python's and curl's default user agents got normal pages.
+  Run logs on branches `atlas/run-2` and `atlas/run-3` (`docs/runs/`).
+- FDA's robots.txt gives every crawler not named in it `Crawl-Delay: 30` (seconds) and
+  disallows paths such as `/node/` and `/search/`; the warning-letter pages and
+  `/datatables/views/ajax` are allowed. Copy saved 2026-11-06: `tests/fixtures/fda/robots.txt`.
+  https://www.fda.gov/robots.txt
+- The warning-letter listing page's HTML holds only its first 10 rows. The rest come from a
+  server-side DataTables endpoint, `/datatables/views/ajax` (view `warning_letter_solr_index`),
+  whose parameters are in the page's Drupal settings; 3,797 letters on 2026-11-06. The
+  full-text box (`search_api_fulltext`) also matches prefixes: "India" finds "Indiana".
+  FDA's "Data export" Excel file has no letter links and stops at 1,000 rows.
+  https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters
+- Recent CDER warning letters open with a "Recipient:" block (name, title, company, postal
+  address ending in the country) before "Issuing Office:", and greet with "To Mr. X:" rather
+  than "Dear". Sites are named by FEI as "(FEI) 3035364398" or "FEI 3035364398"; "21 CFR,
+  parts 210 and 211" refers to the whole rule book, not a single citation.
+  Example: `tests/fixtures/fda/guangdong-bangze-medicine-co-ltd-734509-10262026.html`
