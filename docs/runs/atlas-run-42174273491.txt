@@ -1,0 +1,37 @@
+# atlas run 42174273491 on atlas/run-3, 2026-11-06T06:25:24Z
+
+$ python -m p192.atlas probe
+listing: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters
+  saved 76,787 bytes to data/raw/probe/warning-letters.html (from network)
+  table headers: ['Posted Date', 'Letter Issue Date', 'Company Name', 'Issuing Office', 'Subject', 'Response Letter', 'Closeout Letter', 'Excerpt']
+  rows with letter links: 10
+    2026-10-26 | Guangdong Bangze Medicine Co., Ltd. | CGMP/Finished Pharmaceuticals/Adulterated | https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/guangdong-bangze-medicine-co-ltd-734509-10262026
+    2026-10-26 | New Green Nutrition Inc. | Unapproved New Drugs/Misbranded | https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/new-green-nutrition-inc-737576-10262026
+    2026-10-26 | Ong Tien USA LLC | Unapproved New Drugs/Misbranded | https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/ong-tien-usa-llc-737352-10262026
+  data-loading hints: 8
+    [datatables] t-and-criminal-investigations/compliance-actions-and-activities/warning-letters/datatables-data?order&amp;page&amp;_format=xlsx" /> <link rel="alternate" type="applicatio
+    [datatables] criminal-investigations/compliance-actions-and-activities/warning-letters/batch/datatables-data?order&amp;page&amp;_format=xlsx" /> <link rel="canonical" href="https://ww
+    [datatables] <div class="view-filters form-group"> <div class="views-exposed-form datatables-exposed-form" data-drupal-selector="views-exposed-form-warning-letter-solr-inde
+    [view_name] iews_dom_id:9a279f2cdf7f4b1a122384f9004ec9501f82d7fb43fa75b3aaebf21a2f572c86":{"view_name":"warning_letter_solr_index","view_display_id":"warning_letter_solr_block","vie
+    [view_name] iew_dom_id":"9a279f2cdf7f4b1a122384f9004ec9501f82d7fb43fa75b3aaebf21a2f572c86","view_name":"warning_letter_solr_index","view_path":"\/inspections-compliance-enforcement-
+    [export] "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" title="Data export" href="/inspections-compliance-enforcement-and-criminal-investigations/complian
+    [export] cation/vnd.openxmlformats-officedocument.spreadsheetml.sheet" title="Data batch export" href="/inspections-compliance-enforcement-and-criminal-investigations/complian
+    [export] <div class="feed-icons"> <div class="xlsx-feed views-data-export-feed form-group"><a href="/inspections-compliance-enforcement-and-criminal-inve
+
+$ python -m p192.atlas list
+wrote 10 letters (2 drug CGMP) to data/processed/warning_letters.jsonl
+
+$ python -m p192.atlas fetch --limit 25
+[1/2] Guangdong Bangze Medicine Co., Ltd. | China | 211.84, 211.165, 211.22, 211.166, 211.100
+[2/2] Guangzhou Jiugong Research And Development Bi | China | 81.30, 211.22
+wrote 2 letters to data/processed/warning_letter_facts.jsonl
+
+$ python -m p192.atlas summary
+letters: 2 (India: 0)
+countries: China (2)
+most-cited CFR sections, all letters (letters citing each): 211.22 (2), 211.84 (1), 211.165 (1), 211.166 (1), 211.100 (1), 211.34 (1), 81.30 (1)
+most-cited CFR sections, India (letters citing each): none
+ICH references (letters citing each): none
+
+$ python -m p192.atlas save-fixtures --count 3
+saved 2 letters to tests/fixtures/fda; review index.json before committing
