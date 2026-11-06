@@ -86,6 +86,13 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   without proper review by the quality unit. Our outputs are drafts and critiques for qualified
   people to review, never final GMP records.
   https://www.pharmaceuticalonline.com/doc/fda-s-first-cgmp-enforcement-action-on-ai-misuse-in-drug-manufacturing-0001
+- ICH Q10 (Step 4, 4 June 2008): the CAPA system is section 3.2.2. Its main text asks for a
+  structured, risk-proportionate investigation aimed at the root cause; evaluating CAPA
+  effectiveness appears in Table II (commercial manufacturing), not in 3.2.2's main text.
+  https://www.nihs.go.jp/dbcb/TEXT/Q10.pdf
+- FDA's OOS guidance, "Investigating Out-of-Specification (OOS) Test Results for Pharmaceutical
+  Production", is Revision 1 (May 2022), replacing the October 2006 version.
+  https://gmp-compliance.org/gmp-news/fda-updates-guidance-on-investigating-out-of-specification-oos-test-results-for-pharmaceutical-production
 - The EU's draft GMP Annex 22 (July 2025) keeps generative AI and LLMs out of critical GMP
   applications and allows them in non-critical work with qualified human review.
   https://www.pharmtech.com/view/europe-tried-to-ban-generative-ai-from-critical-gmp-the-ban-may-not-survive-it-does-not-matter-

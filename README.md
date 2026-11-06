@@ -35,3 +35,20 @@ uv run python -m p192.atlas save-fixtures  # copy 3 cached letters into tests/fi
 
 The parsers were built against synthetic fixtures (`tests/fixtures/synthetic/`). Until real FDA
 pages are saved as fixtures and the tests pass on them, treat the numbers as unverified.
+
+## Red pen
+
+Flags what an inspector would question in a de-identified investigation report (Markdown or
+plain text). Each flag quotes the paragraph it rests on and cites the rule behind it. It is a
+fixed checklist with no AI model: the same report always gives the same flags.
+
+```bash
+uv run python -m p192.redpen tests/fixtures/synthetic/investigations/weak_human_error.md
+uv run python -m p192.redpen report.md --json
+```
+
+v0 checks: human error without other causes ruled out (RP001), no look at other batches or
+products (RP002), no written conclusion (RP003), training-only CAPA (RP004), no effectiveness
+check (RP005), OOS result set aside without an assignable cause (RP006), no CAPA at all (RP007).
+Rule cards live in `src/p192/redpen/rules.py`; summaries are paraphrases, and exact quotes are
+stored only where checked against the source.
