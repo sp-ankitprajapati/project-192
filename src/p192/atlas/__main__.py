@@ -95,7 +95,7 @@ def cmd_probe(args: argparse.Namespace, client: PoliteClient) -> int:
 
 
 def cmd_list(args: argparse.Namespace, client: PoliteClient) -> int:
-    html = client.get(args.listing_url).text()
+    html = client.get(args.listing_url, refresh=args.refresh).text()
     headers, refs = parse_listing_html(html, args.listing_url)
     source = None if args.first_page_only else datatables_source(html, args.listing_url)
     if source is None:
@@ -110,7 +110,7 @@ def cmd_list(args: argparse.Namespace, client: PoliteClient) -> int:
         refs = []
         for page in range(args.max_pages):
             url = datatables_page_url(source, page * args.page_size, args.page_size, args.search)
-            payload = json.loads(client.get(url).text())
+            payload = json.loads(client.get(url, refresh=args.refresh).text())
             refs.extend(parse_datatables_json(payload, headers, args.listing_url))
             total = payload.get("recordsFiltered")
             if page == 0:
@@ -269,7 +269,9 @@ def cmd_citations(args: argparse.Namespace, client: PoliteClient) -> int:
         print("give at least one of --country, --fei, --since, --until", file=sys.stderr)
         return 1
     try:
-        citations, total = fetch_citations(client, credentials, filters, url=args.api_url)
+        citations, total = fetch_citations(
+            client, credentials, filters, url=args.api_url, refresh=args.refresh
+        )
     except DashboardError as err:
         # run logs are committed, so never echo the registered email or key, even from FDA
         message = str(err).replace(credentials.key, "<key>").replace(credentials.user, "<user>")
@@ -391,6 +393,25 @@ def form483_baseline(year: ObservationYear, section: str, file_url: str) -> dict
     }
 
 
+def cmd_seed_cache(args: argparse.Namespace, client: PoliteClient) -> int:
+    """Put letter pages saved by `save-fixtures` back into the HTTP cache (no network)."""
+    pages = Path(args.pages)
+    index_path = pages / "index.json"
+    if not index_path.exists():
+        print(f"nothing to seed: {index_path} does not exist", file=sys.stderr)
+        return 1
+    seeded = 0
+    for entry in json.loads(index_path.read_text(encoding="utf-8")):
+        page = pages / entry["file"]
+        if not page.is_file() or client.cached(entry["url"]) is not None:
+            continue
+        content_type = "text/html; charset=utf-8"
+        client.remember(entry["url"], page.read_bytes(), content_type, entry["fetched_at"])
+        seeded += 1
+    print(f"seeded the cache with {seeded} saved pages from {pages}")
+    return 0
+
+
 def cmd_download(args: argparse.Namespace, client: PoliteClient) -> int:
     url = urllib.parse.urljoin(FDA_BASE, args.url)
     response = client.get(url)
@@ -422,6 +443,9 @@ def build_parser() -> argparse.ArgumentParser:
     listing.add_argument("--search", help="FDA's full-text search, e.g. India (matches prefixes)")
     listing.add_argument(
         "--first-page-only", action="store_true", help="only the rows in the page's own HTML"
+    )
+    listing.add_argument(
+        "--refresh", action="store_true", help="fetch the listing again to find new letters"
     )
     listing.add_argument("--page-size", type=int, default=100)
     listing.add_argument("--max-pages", type=int, default=50)
@@ -479,6 +503,7 @@ def build_parser() -> argparse.ArgumentParser:
     citations.add_argument("--until", help="inspections ending on or before, YYYY-MM-DD")
     citations.add_argument("--program-area", help="keep only this ProgramArea, e.g. Drugs")
     citations.add_argument("--top", type=int, default=10)
+    citations.add_argument("--refresh", action="store_true", help="ask FDA again, not the cache")
     citations.add_argument("--api-url", default=CITATIONS_URL, help=argparse.SUPPRESS)
     citations.add_argument("--out", default=str(CITATIONS_PATH))
     citations.set_defaults(handler=cmd_citations)
@@ -494,6 +519,10 @@ def build_parser() -> argparse.ArgumentParser:
     observations.add_argument("--file-url", help="where FDA publishes this file (for --redpen-out)")
     observations.add_argument("--redpen-out", help="write red pen's Form 483 baseline here")
     observations.set_defaults(handler=cmd_observations)
+
+    seed = sub.add_parser("seed-cache", help="put pages saved by save-fixtures back in the cache")
+    seed.add_argument("--pages", required=True, help="a folder written by save-fixtures")
+    seed.set_defaults(handler=cmd_seed_cache)
 
     download = sub.add_parser("download", help="save one URL (or FDA path) to a file, politely")
     download.add_argument("url", help="full URL, or a path on www.fda.gov")

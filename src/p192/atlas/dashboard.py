@@ -163,13 +163,16 @@ def fetch_citations(
     rows: int = MAX_ROWS,
     max_pages: int = 50,
     url: str = CITATIONS_URL,
+    refresh: bool = False,
 ) -> tuple[list[Citation], int | None]:
     """Every citation matching `filters`, page by page; and FDA's total, to check against."""
     found: list[Citation] = []
     total = None
     for page in range(max_pages):
         body = citations_request(filters, start=1 + page * rows, rows=rows, with_total=page == 0)
-        response = client.post_json(url, body, credentials.headers(), check=check_reply)
+        response = client.post_json(
+            url, body, credentials.headers(), check=check_reply, refresh=refresh
+        )
         citations, count = parse_citations(json.loads(response.text()))
         total = count if page == 0 else total
         found.extend(citations)

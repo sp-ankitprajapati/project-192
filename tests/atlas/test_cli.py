@@ -131,3 +131,37 @@ def test_robots_block_stops_with_exit_code_2(site, make_client, tmp_path):
 
     args = ["probe", "--listing-url", site.base_url + "/warning-letters"]
     assert main([*args, "--probe-dir", str(tmp_path)], client) == 2
+
+
+def test_seed_cache_lets_a_fresh_machine_skip_saved_letters(site, make_client, tmp_path, capsys):
+    _serve_listing_and_letters(site)
+    client, _ = make_client()
+    listing = site.base_url + "/warning-letters"
+    refs, facts, pages = tmp_path / "refs.jsonl", tmp_path / "facts.jsonl", tmp_path / "pages"
+    main(["list", "--listing-url", listing, "--out", str(refs)], client)
+    main(["fetch", "--refs", str(refs), "--out", str(facts)], client)
+    main(["save-fixtures", "--facts", str(facts), "--fixture-dir", str(pages)], client)
+    capsys.readouterr()
+
+    fresh, _ = make_client(cache_dir=tmp_path / "fresh-cache")  # another machine, empty cache
+    assert main(["seed-cache", "--pages", str(pages)], fresh) == 0
+    assert main(["fetch", "--refs", str(refs), "--out", str(facts)], fresh) == 0
+
+    out = capsys.readouterr().out
+    assert "seeded the cache with 1 saved pages" in out
+    assert "(0 downloaded, 1 from cache)" in out
+    assert site.hits[DRUG_LETTER] == 1  # fetched once, ever
+    assert fresh.network_requests == 0
+
+
+def test_list_refresh_checks_the_listing_again(site, make_client, tmp_path):
+    _serve_listing_and_letters(site)
+    client, _ = make_client()
+    args = ["list", "--listing-url", site.base_url + "/warning-letters"]
+    args += ["--out", str(tmp_path / "refs.jsonl")]
+
+    main(args, client)
+    main(args, client)
+    assert site.hits["/warning-letters"] == 1
+    main([*args, "--refresh"], client)
+    assert site.hits["/warning-letters"] == 2

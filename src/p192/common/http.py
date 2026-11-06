@@ -114,9 +114,13 @@ class PoliteClient:
         defaults = {name.lower(): value for name, value in self.opener.addheaders}
         return defaults.get("user-agent", "Python-urllib")
 
-    def get(self, url: str) -> Response:
-        """Return `url`'s body, from the cache when we have fetched it before."""
-        cached = self.cached(url)
+    def get(self, url: str, refresh: bool = False) -> Response:
+        """Return `url`'s body, from the cache when we have fetched it before.
+
+        `refresh` fetches again and replaces the cached copy: only for pages whose content is
+        expected to change, such as a listing checked for new letters.
+        """
+        cached = None if refresh else self.cached(url)
         if cached is not None:
             return cached
         self.check_robots(url)
@@ -133,16 +137,18 @@ class PoliteClient:
         payload: dict[str, Any],
         headers: dict[str, str] | None = None,
         check: Callable[[Response], None] | None = None,
+        refresh: bool = False,
     ) -> Response:
         """POST a JSON query; from the cache when the same query was sent before.
 
         The cache key is the URL plus a hash of the body. `headers` (credentials, for example) are
         sent but never cached or logged. `check` sees the reply first and may raise; a reply it
-        rejects is not cached, so a fixed request is retried on the next run.
+        rejects is not cached, so a fixed request is retried on the next run. `refresh` asks
+        again and replaces the cached reply, for queries whose answer changes over time.
         """
         body = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
         key = f"{url}#POST:{hashlib.sha256(body).hexdigest()}"
-        cached = self.cached(key)
+        cached = None if refresh else self.cached(key)
         if cached is not None:
             return cached
         self.check_robots(url)
@@ -155,6 +161,11 @@ class PoliteClient:
             raise FetchError(url, status, "unexpected status")
         self._write_cache(response)
         return response
+
+    def remember(self, url: str, body: bytes, content_type: str, fetched_at: str) -> None:
+        """Put a page fetched earlier (and saved elsewhere) into the cache, so it is not fetched
+        again. Status 200 only; the caller vouches for where the copy came from."""
+        self._write_cache(Response(url, 200, content_type, fetched_at, body, from_cache=False))
 
     def cached(self, url: str) -> Response | None:
         body_path, meta_path = self.cache_paths(url)
