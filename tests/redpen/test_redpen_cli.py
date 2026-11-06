@@ -44,9 +44,14 @@ def test_text_output_shows_precedent_counts_beside_their_scope(capsys):
         f"  FDA precedent ({found.scope.topics['RP001']}): {found.letters('RP001')} of 15 letters"
     )
     example = lines[lines.index(counts[0]) + 1]
-    first = found.for_check("RP001")[0]
-    assert example.startswith(f"  E.g. {first.company} (FEI {first.fei}), MARCS-CMS")
-    assert f'violation {first.violation}: "{first.excerpt}" {first.url}' in example
+    # the human-error flag quotes a letter that names analyst or human error, not just the newest
+    named = next(p for p in found.for_check("RP001") if "analyst error" in p.excerpt)
+    assert example.startswith(f"  E.g. {named.company} (FEI {named.fei}), MARCS-CMS")
+    assert f'violation {named.violation}: "{named.excerpt}" {named.url}' in example
+    # and no sentence is quoted under two flags of the same report
+    examples = [line for line in lines if line.startswith("  E.g. ")]
+    quotes = [line.split(': "', 1)[1] for line in examples]
+    assert len(examples) == 2 and len(set(quotes)) == 2
     none = [line for line in lines if line.startswith("  FDA precedent: none in v1.")]
     assert len(none) == 2
     assert "this one rests on ICH Q10, section 3.2.2." in none[0]
@@ -57,9 +62,10 @@ def test_precedent_lines_with_no_matching_letters_still_give_the_scope():
     scope = PrecedentScope("letters about X", "211.192", 10, 4, {"RP003": "no conclusion"})
     flag = Flag("RP003", "major", "t", "e", "q", ("21CFR211.192",), ())
     lines = precedent_lines(flag, PrecedentSet(scope, ()))
+    # RP003's precedents make a related point (conclusions without support), and say so
     assert lines == [
-        "  FDA precedent (no conclusion): 0 of 4 letters that cite 21 CFR 211.192 as a numbered "
-        "violation. Scope: letters about X."
+        "  FDA precedent on a related point (no conclusion): 0 of 4 letters that cite "
+        "21 CFR 211.192 as a numbered violation. Scope: letters about X."
     ]
 
 
