@@ -71,6 +71,20 @@ def test_list_can_page_through_a_json_endpoint(site, make_client, tmp_path):
     ]
 
 
+def test_download_saves_the_body_once(site, make_client, tmp_path, capsys):
+    site.respond("/export.xlsx", "PK fake workbook", content_type="application/vnd.ms-excel")
+    client, _ = make_client()
+    out = tmp_path / "probe" / "export.xlsx"
+    args = ["download", site.base_url + "/export.xlsx", "--to", str(out)]
+
+    assert main(args, client) == 0
+    assert main(args, client) == 0
+
+    assert out.read_text() == "PK fake workbook"
+    assert site.hits["/export.xlsx"] == 1
+    assert "(from cache)" in capsys.readouterr().out
+
+
 def test_missing_input_fails_with_a_message_not_a_traceback(make_client, tmp_path, capsys):
     client, _ = make_client()
 

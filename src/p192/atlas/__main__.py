@@ -5,6 +5,7 @@ uv run python -m p192.atlas list           # listing rows -> data/processed/*.js
 uv run python -m p192.atlas fetch          # letter pages -> facts per letter
 uv run python -m p192.atlas summary        # most-cited CFR sections, overall and India
 uv run python -m p192.atlas save-fixtures  # copy a few cached letters into tests
+uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from p192.atlas.letters import (
+    FDA_BASE,
     LISTING_URL,
     LetterRef,
     listing_hints,
@@ -152,6 +154,18 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
     return 0 if index else 1
 
 
+def cmd_download(args: argparse.Namespace, client: PoliteClient) -> int:
+    url = urllib.parse.urljoin(FDA_BASE, args.url)
+    response = client.get(url)
+    out = Path(args.to)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(response.body)
+    source = "cache" if response.from_cache else "network"
+    kind = response.content_type or "unknown type"
+    print(f"saved {len(response.body):,} bytes ({kind}) from {url} to {out} (from {source})")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m p192.atlas",
@@ -194,6 +208,11 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures.add_argument("--count", type=int, default=3)
     fixtures.add_argument("--fixture-dir", default=str(FIXTURE_DIR))
     fixtures.set_defaults(handler=cmd_save_fixtures)
+
+    download = sub.add_parser("download", help="save one URL (or FDA path) to a file, politely")
+    download.add_argument("url", help="full URL, or a path on www.fda.gov")
+    download.add_argument("--to", required=True, help="file to write")
+    download.set_defaults(handler=cmd_download)
     return parser
 
 

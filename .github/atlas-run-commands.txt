@@ -1,0 +1,7 @@
+# What the atlas-run workflow does: each line runs `python -m p192.atlas <line>`, in order.
+# Edit this file on an atlas/run-<n> branch to change a run. Lines starting with # are skipped.
+probe
+list
+fetch --limit 25
+summary
+save-fixtures --count 3

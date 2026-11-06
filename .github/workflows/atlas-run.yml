@@ -3,15 +3,12 @@ name: atlas-run
 # Runs the FDA downloads on a GitHub-hosted runner, which has open internet, then commits the
 # run log and real public fixtures back to the branch. Claude sessions that can't reach fda.gov
 # read the results from there. Start a run by pushing a branch named atlas/run-<anything>, or by
-# hand from the Actions tab (results then come back only as an artifact).
+# hand from the Actions tab (results then come back only as an artifact). What a run does is
+# listed in .github/atlas-run-commands.txt; edit that file on the run branch to change it.
 on:
   push:
     branches: ["atlas/run-*"]
   workflow_dispatch:
-    inputs:
-      limit:
-        description: "How many drug CGMP letters to fetch"
-        default: "25"
 
 permissions:
   contents: write
@@ -24,12 +21,18 @@ jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      LIMIT: ${{ inputs.limit || '25' }}
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v6
       - run: uv sync
+
+      # Keep downloads between runs so the same file is not fetched twice. GitHub shares caches
+      # within a branch and from the default branch, so reruns and later main runs reuse them.
+      - uses: actions/cache@v4
+        with:
+          path: data/raw/http_cache
+          key: fda-http-cache-${{ github.run_id }}
+          restore-keys: fda-http-cache-
 
       # Status codes FDA returns to honest clients: Python's own default user agent (what the
       # atlas sends) and curl's default. Never disguise the client as a browser.
@@ -60,18 +63,17 @@ jobs:
             sleep 5
             echo "listing, curl default UA: $(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$LISTING")"
             sleep 5
-            echo "robots.txt as seen by curl (first 40 lines):"
-            curl -s --max-time 30 https://www.fda.gov/robots.txt | head -40 | sed 's/^/    /'
-            sleep 5
           } | tee "docs/runs/atlas-run-${GITHUB_RUN_ID}-network.txt"
 
-      - name: Probe, list, fetch, summarise, save fixtures
+      - name: Run the atlas commands
         run: |
+          set -f  # URLs in the commands file contain [ ] and ?, which must not be globbed
           mkdir -p docs/runs
           log="docs/runs/atlas-run-${GITHUB_RUN_ID}.txt"
+          mapfile -t cmds < <(grep -Ev '^[[:space:]]*(#|$)' .github/atlas-run-commands.txt)
           {
             echo "# atlas run ${GITHUB_RUN_ID} on ${GITHUB_REF_NAME}, $(date -u +%FT%TZ)"
-            for cmd in "probe" "list" "fetch --limit ${LIMIT}" "summary" "save-fixtures --count 3"; do
+            for cmd in "${cmds[@]}"; do
               echo
               echo "\$ python -m p192.atlas ${cmd}"
               uv run python -m p192.atlas ${cmd} 2>&1 || echo "(exit code $?)"
