@@ -1,0 +1,94 @@
+"""Shared test helpers: fixture paths, a local fake web site, and a client wired to it."""
+
+from __future__ import annotations
+
+import http.server
+import threading
+import urllib.request
+from collections import Counter
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import pytest
+
+from p192.common.http import PoliteClient
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@dataclass
+class _Route:
+    status: int
+    body: bytes
+    content_type: str
+    headers: dict[str, str]
+
+
+@dataclass
+class FakeSite:
+    """A local HTTP server. Each path serves its queued responses in order; the last repeats."""
+
+    base_url: str = ""
+    routes: dict[str, list[_Route]] = field(default_factory=dict)
+    hits: Counter[str] = field(default_factory=Counter)
+    user_agents: list[str] = field(default_factory=list)
+
+    def respond(
+        self,
+        path: str,
+        body: bytes | str = b"",
+        status: int = 200,
+        content_type: str = "text/html; charset=utf-8",
+        headers: dict[str, str] | None = None,
+    ) -> None:
+        data = body.encode("utf-8") if isinstance(body, str) else body
+        self.routes.setdefault(path, []).append(_Route(status, data, content_type, headers or {}))
+
+
+@pytest.fixture
+def site() -> Iterator[FakeSite]:
+    state = FakeSite()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:  # noqa: N802 (name required by BaseHTTPRequestHandler)
+            state.hits[self.path] += 1
+            state.user_agents.append(self.headers.get("User-Agent", ""))
+            queue = state.routes.get(self.path)
+            if not queue:
+                route = _Route(404, b"not found", "text/plain", {})
+            else:
+                route = queue.pop(0) if len(queue) > 1 else queue[0]
+            self.send_response(route.status)
+            self.send_header("Content-Type", route.content_type)
+            for name, value in route.headers.items():
+                self.send_header(name, value)
+            self.send_header("Content-Length", str(len(route.body)))
+            self.end_headers()
+            self.wfile.write(route.body)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    state.base_url = f"http://127.0.0.1:{server.server_address[1]}"
+    yield state
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.fixture
+def make_client(tmp_path: Path) -> Callable[..., tuple[PoliteClient, list[float]]]:
+    """Build a client that skips real waiting and ignores proxy settings from the environment."""
+
+    def factory(**kwargs: object) -> tuple[PoliteClient, list[float]]:
+        sleeps: list[float] = []
+        kwargs.setdefault("cache_dir", tmp_path / "cache")
+        kwargs.setdefault("min_interval_s", 0.0)
+        kwargs.setdefault("sleep", sleeps.append)
+        kwargs.setdefault("opener", urllib.request.build_opener(urllib.request.ProxyHandler({})))
+        return PoliteClient(**kwargs), sleeps  # type: ignore[arg-type]
+
+    return factory

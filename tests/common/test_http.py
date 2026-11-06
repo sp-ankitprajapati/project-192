@@ -1,0 +1,110 @@
+import pytest
+
+from p192.common.http import USER_AGENT, FetchError, RobotsDisallowedError, _retry_delay
+
+
+def test_fetches_once_then_serves_from_cache(site, make_client):
+    site.respond("/page", "<p>hello</p>")
+    client, _ = make_client()
+
+    first = client.get(site.base_url + "/page")
+    second = client.get(site.base_url + "/page")
+
+    assert first.text() == "<p>hello</p>"
+    assert not first.from_cache
+    assert second.from_cache
+    assert second.body == first.body
+    assert site.hits["/page"] == 1
+
+
+def test_cache_survives_a_new_client(site, make_client):
+    site.respond("/page", "cached body")
+    client, _ = make_client()
+    client.get(site.base_url + "/page")
+
+    fresh, _ = make_client()
+
+    assert fresh.get(site.base_url + "/page").from_cache
+    assert site.hits["/page"] == 1
+
+
+def test_sends_only_the_generic_user_agent(site, make_client):
+    site.respond("/page", "x")
+    client, _ = make_client()
+    client.get(site.base_url + "/page")
+
+    assert site.user_agents
+    assert set(site.user_agents) == {USER_AGENT}
+
+
+def test_respects_robots_disallow(site, make_client):
+    site.respond("/robots.txt", "User-agent: *\nDisallow: /private\n", content_type="text/plain")
+    site.respond("/private/doc", "secret")
+    site.respond("/public", "open")
+    client, _ = make_client()
+
+    with pytest.raises(RobotsDisallowedError):
+        client.get(site.base_url + "/private/doc")
+    assert client.get(site.base_url + "/public").body == b"open"
+
+    assert site.hits["/private/doc"] == 0
+    assert site.hits["/robots.txt"] == 1
+
+
+def test_forbidden_robots_file_disallows_everything(site, make_client):
+    site.respond("/robots.txt", "no", status=403, content_type="text/plain")
+    site.respond("/page", "x")
+    client, _ = make_client()
+
+    with pytest.raises(RobotsDisallowedError):
+        client.get(site.base_url + "/page")
+    assert site.hits["/page"] == 0
+
+
+def test_missing_robots_file_allows_everything(site, make_client):
+    site.respond("/page", "x")
+    client, _ = make_client()
+
+    assert client.get(site.base_url + "/page").body == b"x"
+    assert site.hits["/robots.txt"] == 1
+
+
+def test_retries_busy_server_and_honours_retry_after(site, make_client):
+    site.respond("/flaky", "busy", status=503, headers={"Retry-After": "7"})
+    site.respond("/flaky", "ok")
+    client, sleeps = make_client()
+
+    assert client.get(site.base_url + "/flaky").body == b"ok"
+    assert site.hits["/flaky"] == 2
+    assert 7.0 in sleeps
+
+
+def test_not_found_raises_and_is_not_cached(site, make_client):
+    client, _ = make_client()
+
+    with pytest.raises(FetchError) as info:
+        client.get(site.base_url + "/missing")
+
+    assert info.value.status == 404
+    assert client.cached(site.base_url + "/missing") is None
+
+
+def test_waits_between_network_requests(site, make_client):
+    site.respond("/a", "a")
+    site.respond("/b", "b")
+    client, sleeps = make_client(min_interval_s=2.0, clock=lambda: 100.0)
+
+    client.get(site.base_url + "/a")
+    client.get(site.base_url + "/b")
+
+    # robots.txt, then /a, then /b: the second and third requests each wait the full interval
+    assert sleeps.count(2.0) == 2
+    assert client.network_requests == 3
+
+
+@pytest.mark.parametrize(
+    ("retry_after", "attempt", "expected"),
+    [("10", 0, 10.0), ("999", 0, 120.0), (None, 0, 5.0), (None, 2, 20.0), ("soon", 1, 10.0)],
+)
+def test_retry_delay(retry_after, attempt, expected):
+    assert _retry_delay(retry_after, attempt) == expected

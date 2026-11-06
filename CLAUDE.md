@@ -56,6 +56,9 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   `gh pr create`. Never push to `main`; CI must pass before merge.
 - For anything touching more than one or two files, write a short plan first and wait for approval.
 - Test parsers against real public samples saved as fixtures.
+- Download FDA data from the Codespace. Claude's cloud sessions on claude.ai cannot reach fda.gov
+  (blocked by their network policy), so code written there must be tested offline (fake local
+  server, fixtures) and run for real in the Codespace.
 - Small, typed functions. Plain dataclasses over frameworks.
 - When you verify a fact about an FDA data source, file format or GMP rule that future sessions
   need, add it to "Domain notes" below with a link.
@@ -74,3 +77,15 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
 ## Domain notes
 
 (Add verified facts about data sources and formats here, each with a link.)
+
+- 21 CFR 211.192 (investigations of discrepancies) has historically been among FDA's most
+  frequently cited drug-inspection observations, and was the most cited in FY2020.
+  https://www.pharmaceuticalonline.com/doc/fda-fy-drug-inspection-observations-and-trends-0002
+- FDA's first warning letter with a section on inappropriate AI use (Purolea Cosmetics Lab,
+  2 April 2026) cited a firm whose AI agents generated specifications, SOPs and master records
+  without proper review by the quality unit. Our outputs are drafts and critiques for qualified
+  people to review, never final GMP records.
+  https://www.pharmaceuticalonline.com/doc/fda-s-first-cgmp-enforcement-action-on-ai-misuse-in-drug-manufacturing-0001
+- The EU's draft GMP Annex 22 (July 2025) keeps generative AI and LLMs out of critical GMP
+  applications and allows them in non-critical work with qualified human review.
+  https://www.pharmtech.com/view/europe-tried-to-ban-generative-ai-from-critical-gmp-the-ban-may-not-survive-it-does-not-matter-

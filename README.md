@@ -19,3 +19,19 @@ uv run ruff format .      # format
 ```
 
 Read `CLAUDE.md` before contributing; its data rules are not optional.
+
+## Inspection atlas
+
+Run these in the Codespace. Downloads are slow on purpose (one request every 2 seconds), respect
+robots.txt, and are cached under `data/raw/http_cache/`, so nothing is fetched twice.
+
+```bash
+uv run python -m p192.atlas probe          # fetch FDA's warning-letter listing once, report its structure
+uv run python -m p192.atlas list           # listing rows -> data/processed/warning_letters.jsonl
+uv run python -m p192.atlas fetch --limit 25  # drug CGMP letters -> warning_letter_facts.jsonl
+uv run python -m p192.atlas summary        # most-cited CFR sections, overall and for India
+uv run python -m p192.atlas save-fixtures  # copy 3 cached letters into tests/fixtures/fda/
+```
+
+The parsers were built against synthetic fixtures (`tests/fixtures/synthetic/`). Until real FDA
+pages are saved as fixtures and the tests pass on them, treat the numbers as unverified.
