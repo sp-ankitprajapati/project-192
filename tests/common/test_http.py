@@ -1,4 +1,5 @@
 import pytest
+from conftest import FIXTURES
 
 from p192.common.http import BlockedError, FetchError, RobotsDisallowedError, _retry_delay
 
@@ -145,6 +146,22 @@ def test_honours_robots_crawl_delay_when_longer_than_our_interval(site, make_cli
 
     assert sleeps.count(5.0) == 2
     assert 2.0 not in sleeps
+
+
+def test_fdas_real_robots_file_spaces_requests_30_seconds_apart(site, make_client):
+    # FDA's robots.txt (2026-11-06) asks every other crawler for "Crawl-Delay: 30".
+    robots = (FIXTURES / "fda" / "robots.txt").read_text(encoding="utf-8")
+    site.respond("/robots.txt", robots, content_type="text/plain")
+    site.respond("/a", "a")
+    site.respond("/b", "b")
+    client, sleeps = make_client(min_interval_s=5.0, clock=lambda: 100.0)
+
+    client.get(site.base_url + "/a")
+    client.get(site.base_url + "/b")
+
+    assert sleeps.count(30.0) == 2
+    with pytest.raises(RobotsDisallowedError):
+        client.get(site.base_url + "/node/360089")
 
 
 @pytest.mark.parametrize(

@@ -22,6 +22,8 @@ from p192.atlas.letters import (
     FDA_BASE,
     LISTING_URL,
     LetterRef,
+    datatables_page_url,
+    datatables_source,
     listing_hints,
     parse_datatables_json,
     parse_letter_html,
@@ -65,19 +67,32 @@ def cmd_probe(args: argparse.Namespace, client: PoliteClient) -> int:
 
 
 def cmd_list(args: argparse.Namespace, client: PoliteClient) -> int:
-    headers, refs = parse_listing_html(client.get(args.listing_url).text(), args.listing_url)
-    if args.datatables_url:
-        if not headers:
-            print("no table headers on the listing page; cannot map JSON columns", file=sys.stderr)
+    html = client.get(args.listing_url).text()
+    headers, refs = parse_listing_html(html, args.listing_url)
+    source = None if args.first_page_only else datatables_source(html, args.listing_url)
+    if source is None:
+        if args.search:
+            print("the listing page offers no search endpoint; cannot --search", file=sys.stderr)
             return 1
+        print(f"reading the listing page's own table only ({len(refs)} rows)")
+    elif not headers:
+        print("no table headers on the listing page; cannot map JSON columns", file=sys.stderr)
+        return 1
+    else:
         refs = []
         for page in range(args.max_pages):
-            url = args.datatables_url.format(start=page * args.page_size, length=args.page_size)
+            url = datatables_page_url(source, page * args.page_size, args.page_size, args.search)
             payload = json.loads(client.get(url).text())
-            page_refs = parse_datatables_json(payload, headers, args.listing_url)
-            refs.extend(page_refs)
-            if len(page_refs) < args.page_size:
+            refs.extend(parse_datatables_json(payload, headers, args.listing_url))
+            total = payload.get("recordsFiltered")
+            if page == 0:
+                scope = f" for {args.search!r}" if args.search else ""
+                print(f"FDA reports {total} matching letters{scope}")
+            seen = (page + 1) * args.page_size
+            if not payload.get("data") or (isinstance(total, int) and seen >= total):
                 break
+        else:
+            print(f"stopped after --max-pages {args.max_pages}; the list may be incomplete")
     unique = list({ref.url: ref for ref in refs}.values())
     written = write_jsonl(Path(args.out), unique)
     drug_cgmp = sum(ref.is_drug_cgmp for ref in unique)
@@ -140,7 +155,10 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
     fixture_dir = Path(args.fixture_dir)
     fixture_dir.mkdir(parents=True, exist_ok=True)
     index = []
-    for row in _rows(args.facts, "fetch")[: args.count]:
+    rows = _rows(args.facts, "fetch")
+    if args.country:
+        rows = [row for row in rows if row["country"] == args.country]
+    for row in rows[: args.count]:
         cached = client.cached(row["url"])
         if cached is None:
             print(f"not in cache, skipped: {row['url']}", file=sys.stderr)
@@ -182,9 +200,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     listing = sub.add_parser("list", help="save listing rows as JSON Lines")
     listing.add_argument("--listing-url", default=LISTING_URL)
+    listing.add_argument("--search", help="FDA's full-text search, e.g. India (matches prefixes)")
     listing.add_argument(
-        "--datatables-url",
-        help="JSON endpoint template with {start} and {length}, found with `probe`",
+        "--first-page-only", action="store_true", help="only the rows in the page's own HTML"
     )
     listing.add_argument("--page-size", type=int, default=100)
     listing.add_argument("--max-pages", type=int, default=50)
@@ -206,6 +224,7 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures = sub.add_parser("save-fixtures", help="copy cached letter pages into tests")
     fixtures.add_argument("--facts", default=str(FACTS_PATH))
     fixtures.add_argument("--count", type=int, default=3)
+    fixtures.add_argument("--country", help="only letters to sites in this country, e.g. India")
     fixtures.add_argument("--fixture-dir", default=str(FIXTURE_DIR))
     fixtures.set_defaults(handler=cmd_save_fixtures)
 

@@ -20,7 +20,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # FDA's robots.txt asks for 30 seconds between requests: about 2 requests a minute.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v6
@@ -92,6 +93,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # derived tables from public letters, so the session that started the run can read them
+          mkdir -p "docs/runs/atlas-run-${GITHUB_RUN_ID}"
+          cp data/processed/*.jsonl "docs/runs/atlas-run-${GITHUB_RUN_ID}/" 2>/dev/null || true
           git add docs/runs tests/fixtures/fda
           if ! git diff --cached --quiet; then
             git commit -m "atlas run ${GITHUB_RUN_ID}: run log and public FDA fixtures"

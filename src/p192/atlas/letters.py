@@ -7,6 +7,7 @@ the date handling and the MARCS-CMS/FEI patterns against real pages saved as fix
 
 from __future__ import annotations
 
+import json
 import re
 import urllib.parse
 from dataclasses import dataclass
@@ -44,8 +45,14 @@ INDIAN_STATES = (
     "Tamil Nadu", "Telangana", "Uttar Pradesh", "Uttarakhand", "West Bengal",
 )  # fmt: skip
 
+# The listing's full-text search field (verified on the live page, 2026-11-06).
+FULLTEXT_PARAM = "search_api_fulltext"
+_DRUPAL_SETTINGS_RE = re.compile(
+    r'<script[^>]*data-drupal-selector="drupal-settings-json"[^>]*>(.*?)</script>', re.DOTALL
+)
 _MARCS_RE = re.compile(r"MARCS-CMS\s*(?:#|No\.?|Number)?\s*:?\s*(\d{5,7})", re.IGNORECASE)
-_FEI_RE = re.compile(r"\bFEI\s*(?:#|No\.?|Number)?\s*:?\s*(\d{7,10})\b")
+# "FEI 3035364398" and "Facility Establishment Identifier (FEI) 3035364398" both occur
+_FEI_RE = re.compile(r"\bFEI\)?\s*(?:#|No\.?|Number)?\s*:?\s*(\d{7,10})\b")
 _US_DATE_RE = re.compile(r"\b(\d{1,2})/(\d{1,2})/(\d{4})\b")
 # The address block sits before the salutation; this caps how far we look when there is none.
 _HEADER_FALLBACK_CHARS = 2000
@@ -155,6 +162,73 @@ def parse_datatables_json(
         values = list(raw.values()) if isinstance(raw, dict) else list(raw)
         rows.append([parse_cell_html(str(v)) for v in values])
     return refs_from_rows(headers, rows, base_url)
+
+
+@dataclass(frozen=True)
+class DataTablesSource:
+    """How the listing page loads its rows: a server-side DataTables endpoint returning JSON."""
+
+    ajax_url: str
+    base_params: tuple[tuple[str, str], ...]  # the page's own fixed request parameters
+    sortable: tuple[bool, ...]  # one flag per column
+    total: int | None  # row count the page announces
+
+
+def datatables_source(html: str, base_url: str = FDA_BASE) -> DataTablesSource | None:
+    """Read the endpoint from the page's Drupal settings, as the page's own script does."""
+    match = _DRUPAL_SETTINGS_RE.search(html)
+    if not match:
+        return None
+    try:
+        settings = json.loads(match.group(1))
+    except json.JSONDecodeError:
+        return None
+    for conf in (settings.get("datatables") or {}).values():
+        ajax = conf.get("ajax") or {}
+        if not conf.get("serverSide") or not ajax.get("url"):
+            continue
+        params = tuple((str(k), str(v)) for k, v in (ajax.get("data") or {}).items())
+        sortable = tuple(bool(col.get("bSortable", True)) for col in conf.get("aoColumns") or [])
+        total = conf.get("deferLoading")
+        return DataTablesSource(
+            ajax_url=urllib.parse.urljoin(base_url, ajax["url"]),
+            base_params=params,
+            sortable=sortable,
+            total=total if isinstance(total, int) else None,
+        )
+    return None
+
+
+def datatables_page_url(
+    source: DataTablesSource, start: int, length: int, search: str | None = None
+) -> str:
+    """One page of rows, most recently posted first, requested the way the page itself does.
+
+    `search` uses the listing's full-text box, which also matches word prefixes ("India" finds
+    "Indiana"), so it narrows the list but does not decide a letter's country.
+    """
+    params: list[tuple[str, str]] = [("draw", "1")]
+    for i, sortable in enumerate(source.sortable):
+        params += [
+            (f"columns[{i}][data]", str(i)),
+            (f"columns[{i}][name]", ""),
+            (f"columns[{i}][searchable]", "true"),
+            (f"columns[{i}][orderable]", "true" if sortable else "false"),
+            (f"columns[{i}][search][value]", ""),
+            (f"columns[{i}][search][regex]", "false"),
+        ]
+    params += [
+        ("order[0][column]", "0"),
+        ("order[0][dir]", "desc"),
+        ("start", str(start)),
+        ("length", str(length)),
+        ("search[value]", ""),
+        ("search[regex]", "false"),
+        *source.base_params,
+    ]
+    if search:
+        params.append((FULLTEXT_PARAM, search))
+    return source.ajax_url + "?" + urllib.parse.urlencode(params)
 
 
 def listing_hints(html: str, max_per_term: int = 3) -> list[str]:

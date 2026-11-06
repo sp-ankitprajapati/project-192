@@ -27,7 +27,10 @@ class _Route:
 
 @dataclass
 class FakeSite:
-    """A local HTTP server. Each path serves its queued responses in order; the last repeats."""
+    """A local HTTP server. Each path serves its queued responses in order; the last repeats.
+
+    `hits` counts requests by full path including the query string.
+    """
 
     base_url: str = ""
     routes: dict[str, list[_Route]] = field(default_factory=dict)
@@ -54,7 +57,8 @@ def site() -> Iterator[FakeSite]:
         def do_GET(self) -> None:  # noqa: N802 (name required by BaseHTTPRequestHandler)
             state.hits[self.path] += 1
             state.user_agents.append(self.headers.get("User-Agent", ""))
-            queue = state.routes.get(self.path)
+            # an exact path-and-query route wins; otherwise a route for the bare path answers
+            queue = state.routes.get(self.path) or state.routes.get(self.path.split("?", 1)[0])
             if not queue:
                 route = _Route(404, b"not found", "text/plain", {})
             else:
