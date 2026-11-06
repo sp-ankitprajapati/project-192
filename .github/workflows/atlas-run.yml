@@ -1,0 +1,71 @@
+name: atlas-run
+
+# Runs the FDA downloads on a GitHub-hosted runner, which has open internet, then commits the
+# run log and real public fixtures back to the branch. Claude sessions that can't reach fda.gov
+# read the results from there. Start a run by pushing a branch named atlas/run-<anything>, or by
+# hand from the Actions tab (results then come back only as an artifact).
+on:
+  push:
+    branches: ["atlas/run-*"]
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "How many drug CGMP letters to fetch"
+        default: "25"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atlas-run-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      LIMIT: ${{ inputs.limit || '25' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+
+      - name: Probe, list, fetch, summarise, save fixtures
+        run: |
+          mkdir -p docs/runs
+          log="docs/runs/atlas-run-${GITHUB_RUN_ID}.txt"
+          {
+            echo "# atlas run ${GITHUB_RUN_ID} on ${GITHUB_REF_NAME}, $(date -u +%FT%TZ)"
+            for cmd in "probe" "list" "fetch --limit ${LIMIT}" "summary" "save-fixtures --count 3"; do
+              echo
+              echo "\$ python -m p192.atlas ${cmd}"
+              uv run python -m p192.atlas ${cmd} 2>&1 || echo "(exit code $?)"
+            done
+          } | tee "$log"
+
+      - name: Keep the listing page as a fixture
+        run: |
+          mkdir -p tests/fixtures/fda
+          if [ -f data/raw/probe/warning-letters.html ]; then
+            cp data/raw/probe/warning-letters.html tests/fixtures/fda/listing.html
+          fi
+
+      - name: Commit results back to this branch
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/runs tests/fixtures/fda
+          if ! git diff --cached --quiet; then
+            git commit -m "atlas run ${GITHUB_RUN_ID}: run log and public FDA fixtures"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-data-${{ github.run_id }}
+          path: |
+            data/processed
+            docs/runs
+          if-no-files-found: ignore

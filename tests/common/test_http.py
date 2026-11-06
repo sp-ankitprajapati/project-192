@@ -102,6 +102,19 @@ def test_waits_between_network_requests(site, make_client):
     assert client.network_requests == 3
 
 
+def test_honours_robots_crawl_delay_when_longer_than_our_interval(site, make_client):
+    site.respond("/robots.txt", "User-agent: *\nCrawl-delay: 5\n", content_type="text/plain")
+    site.respond("/a", "a")
+    site.respond("/b", "b")
+    client, sleeps = make_client(min_interval_s=2.0, clock=lambda: 100.0)
+
+    client.get(site.base_url + "/a")
+    client.get(site.base_url + "/b")
+
+    assert sleeps.count(5.0) == 2
+    assert 2.0 not in sleeps
+
+
 @pytest.mark.parametrize(
     ("retry_after", "attempt", "expected"),
     [("10", 0, 10.0), ("999", 0, 120.0), (None, 0, 5.0), (None, 2, 20.0), ("soon", 1, 10.0)],

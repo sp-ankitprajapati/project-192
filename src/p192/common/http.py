@@ -80,6 +80,7 @@ class PoliteClient:
     _robots: dict[str, urllib.robotparser.RobotFileParser] = field(
         default_factory=dict, init=False, repr=False
     )
+    _crawl_delay: dict[str, float] = field(default_factory=dict, init=False, repr=False)
     _last_request: float | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
@@ -120,8 +121,7 @@ class PoliteClient:
         return folder / f"{key}.body", folder / f"{key}.json"
 
     def check_robots(self, url: str) -> None:
-        parts = urllib.parse.urlsplit(url)
-        origin = f"{parts.scheme}://{parts.netloc}"
+        origin = _origin(url)
         parser = self._robots.get(origin)
         if parser is None:
             parser = self._load_robots(origin)
@@ -135,6 +135,9 @@ class PoliteClient:
         status, _, body = self._fetch(robots_url)
         if status == 200:
             parser.parse(body.decode("utf-8", errors="replace").splitlines())
+            delay = parser.crawl_delay(self.user_agent)
+            if delay:
+                self._crawl_delay[origin] = float(delay)
         elif status in (401, 403):
             parser.disallow_all = True
         elif 400 <= status < 500:
@@ -146,7 +149,7 @@ class PoliteClient:
     def _fetch(self, url: str) -> tuple[int, str, bytes]:
         attempt = 0
         while True:
-            self._wait_turn()
+            self._wait_turn(url)
             request = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
             self.network_requests += 1
             try:
@@ -166,9 +169,11 @@ class PoliteClient:
                     continue
                 raise FetchError(url, None, f"network error: {err}") from err
 
-    def _wait_turn(self) -> None:
+    def _wait_turn(self, url: str) -> None:
+        """Pause so requests are spaced by our interval, or the site's Crawl-delay if longer."""
+        interval = max(self.min_interval_s, self._crawl_delay.get(_origin(url), 0.0))
         if self._last_request is not None:
-            wait = self.min_interval_s - (self.clock() - self._last_request)
+            wait = interval - (self.clock() - self._last_request)
             if wait > 0:
                 self.sleep(wait)
         self._last_request = self.clock()
@@ -197,6 +202,11 @@ def _retry_delay(retry_after: str | None, attempt: int) -> float:
             except (TypeError, ValueError):
                 pass
     return min(5.0 * (2**attempt), MAX_RETRY_DELAY_S)
+
+
+def _origin(url: str) -> str:
+    parts = urllib.parse.urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}"
 
 
 def _atomic_write(path: Path, data: bytes) -> None:

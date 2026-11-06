@@ -56,9 +56,10 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   `gh pr create`. Never push to `main`; CI must pass before merge.
 - For anything touching more than one or two files, write a short plan first and wait for approval.
 - Test parsers against real public samples saved as fixtures.
-- Download FDA data from the Codespace. Claude's cloud sessions on claude.ai cannot reach fda.gov
-  (blocked by their network policy), so code written there must be tested offline (fake local
-  server, fixtures) and run for real in the Codespace.
+- Download FDA data from the Codespace or with the `atlas-run` GitHub Actions workflow (push a
+  branch named `atlas/run-<n>`; the run log and fixtures are committed back to that branch).
+  Claude's cloud sessions on claude.ai cannot reach fda.gov (blocked by their network policy), so
+  code written there is tested offline (fake local server, fixtures) and run for real elsewhere.
 - Small, typed functions. Plain dataclasses over frameworks.
 - When you verify a fact about an FDA data source, file format or GMP rule that future sessions
   need, add it to "Domain notes" below with a link.
