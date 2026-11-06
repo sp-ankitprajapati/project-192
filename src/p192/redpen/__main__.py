@@ -11,6 +11,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from p192.atlas.precedents import Precedent
 from p192.redpen.checks import Flag, review
 from p192.redpen.form483 import Form483Baseline, load_form483
 from p192.redpen.precedents import PrecedentSet, load_precedents
@@ -31,8 +32,30 @@ FORM483_NOTE = (
 )
 
 
-def precedent_lines(flag: Flag, found: PrecedentSet) -> list[str]:
-    """The flag's FDA precedent: a count with its scope beside it, and the newest example."""
+# Words that make a precedent the best example for a check's own finding; the first precedent
+# containing one is shown. RP001 is about human error, so a letter naming it is the best example.
+EXAMPLE_WORDS = {
+    "RP001": ("human error", "analyst error", "operator error", "sample preparation error"),
+}
+# Checks whose precedents make a related point, not the check's own finding: RP003 flags a
+# missing written conclusion, while the letters criticise conclusions without support.
+RELATED_PRECEDENTS = frozenset({"RP003"})
+
+
+def pick_example(flag: Flag, shown: set[str]) -> Precedent | None:
+    """The precedent to quote under a flag: one not quoted under another flag of the same report,
+    preferring one that names the check's own finding; otherwise the newest letter's."""
+    fresh = [p for p in flag.precedents if p.excerpt not in shown] or list(flag.precedents)
+    words = EXAMPLE_WORDS.get(flag.check_id, ())
+    preferred = [p for p in fresh if any(word in p.excerpt.lower() for word in words)]
+    candidates = preferred or fresh
+    return candidates[0] if candidates else None
+
+
+def precedent_lines(flag: Flag, found: PrecedentSet, shown: set[str] | None = None) -> list[str]:
+    """The flag's FDA precedent: a count with its scope beside it, and one example. `shown`
+    collects the sentences already quoted in this report, so no sentence is quoted twice."""
+    shown = set() if shown is None else shown
     scope = found.scope
     if flag.check_id not in scope.topics:
         rules = " and ".join(RULES[rule_id].citation for rule_id in flag.rules)
@@ -44,9 +67,13 @@ def precedent_lines(flag: Flag, found: PrecedentSet) -> list[str]:
         f"{found.letters(flag.check_id)} of {scope.letters_with_section_violation} letters "
         f"that cite 21 CFR {scope.section} as a numbered violation"
     )
-    lines = [f"  FDA precedent ({scope.topics[flag.check_id]}): {count}. Scope: {scope.scope}."]
-    if flag.precedents:
-        p = flag.precedents[0]
+    label = " on a related point" if flag.check_id in RELATED_PRECEDENTS else ""
+    topic = scope.topics[flag.check_id]
+    lines = [f"  FDA precedent{label} ({topic}): {count}. Scope: {scope.scope}."]
+    example = pick_example(flag, shown)
+    if example is not None:
+        shown.add(example.excerpt)
+        p = example
         lines.append(
             f"  E.g. {p.company} (FEI {p.fei or 'not given'}), MARCS-CMS {p.marcs_cms}, "
             f'{p.letter_date}, violation {p.violation}: "{p.excerpt}" {p.url}'
@@ -81,6 +108,7 @@ def format_text(
 ) -> str:
     found = load_precedents() if found is None else found
     baseline = load_form483() if baseline is None else baseline
+    shown: set[str] = set()  # precedent sentences already quoted in this report
     majors = sum(f.severity == "major" for f in flags)
     lines = [
         f"Red pen: {report.doc_id}, {len(report.paragraphs)} paragraphs, "
@@ -96,7 +124,7 @@ def format_text(
         for rule_id in flag.rules:
             rule = RULES[rule_id]
             lines.append(f"  Rule: {rule.citation}, {rule.title}. {rule.url}")
-        lines += precedent_lines(flag, found)
+        lines += precedent_lines(flag, found, shown)
         lines += form483_lines(flag, baseline)
     if not flags:
         lines += ["", "No flags: none of the v0 checks fired. This is not a sign-off."]
