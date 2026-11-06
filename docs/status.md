@@ -35,6 +35,10 @@ Update it when a piece of work lands.
   154 inspections at 143 Indian plants since September 2021; 21 CFR 211.192 is cited in 71 of the
   154 inspections, second to 211.22 (73). With warning letters, the atlas profiles 180 Indian
   plants, 126 of them known only from their 483s.
+- **Red pen plant history** (decision 0007). `--fei` and `--atlas` add what FDA already cited at
+  the named plant: its 483 inspections and warning letters, and under each flag whether FDA cited
+  the same observation there. `atlas citations` writes `form483_citations.meta.json` (scope,
+  retrieval time, FDA's caveat), which the weekly run publishes beside the data.
 - **Atlas data home** (decision 0006). The `atlas-data` branch holds the India tables, the
   letter pages and run logs; `atlas-weekly` refreshes it every Wednesday and downloads only new
   letters. Seeded from atlas run 42180018472; the first weekly run (42207491009, by hand)
@@ -45,8 +49,6 @@ Update it when a piece of work lands.
 ## Next, in order
 
 1. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
-2. Red pen could compare a report with its plant's own 483 history, now that both use FDA's
-   cite IDs (decision 0004, "Revisit when").
 
 ## Open items for the repository owner
 
