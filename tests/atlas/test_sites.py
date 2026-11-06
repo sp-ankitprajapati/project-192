@@ -13,7 +13,20 @@ def _ref(slug: str, company: str, date: str) -> LetterRef:
 
 
 def _facts(slug: str, fei: tuple[str, ...], country: str, state: str | None, *sections: str):
-    return LetterFacts(BASE + slug, None, fei, country, state, sections, sections, (), 1000)
+    return LetterFacts(
+        url=BASE + slug,
+        marcs_cms=None,
+        fei_numbers=fei,
+        country=country,
+        indian_state=state,
+        cfr_sections=(*sections, "211.34"),  # every mention, including the consultant advice
+        cfr_citations=sections,
+        ich_references=(),
+        text_chars=1000,
+        site_fei=fei[0] if fei else None,
+        act_sections=("501(a)(2)(B)",),
+        violation_sections=sections,
+    )
 
 
 REFS = [
@@ -38,7 +51,8 @@ def test_letters_group_by_first_fei_newest_first():
     assert alpha.companies == ("Alpha Pharma Private Limited", "Alpha Pharma Limited")
     assert alpha.fei_numbers == ("3001", "3009")
     assert [letter.letter_issue_date for letter in alpha.letters] == ["2026-05-02", "2024-03-01"]
-    assert alpha.cfr_section_counts == {"211.192": 2, "211.22": 1, "211.68": 1}
+    assert alpha.cfr_section_counts == {"211.192": 2, "211.22": 1, "211.68": 1}  # no 211.34
+    assert alpha.act_section_counts == {"501(a)(2)(B)": 2}
     assert (alpha.country, alpha.indian_state) == ("India", "Telangana")
     assert alpha.letters[0].url == BASE + "alpha-2026"  # every count traces to a letter URL
 
@@ -54,7 +68,11 @@ def test_sites_command_filters_by_country(tmp_path, make_client, capsys):
 
     rows = list(read_jsonl(out))
     assert [row["key"] for row in rows] == ["FEI 3001", "company: gamma api co."]
-    assert rows[0]["letters"][0]["cfr_sections"] == ["211.192", "211.68"]
+    assert rows[0]["letters"][0]["violation_sections"] == ["211.192", "211.68"]
     printed = capsys.readouterr().out
     assert "2 sites in India, 3 letters" in printed
     assert "2026-05-02 | Alpha Pharma Private Limited | Telangana | FEI 3001" in printed
+    assert (
+        "2 letters; violations cite 21 CFR 211.192, 211.68, 211.22; FD&C Act 501(a)(2)(B)"
+        in printed
+    )

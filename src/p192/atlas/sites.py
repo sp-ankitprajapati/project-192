@@ -1,7 +1,9 @@
-"""Per-site profiles: warning letters grouped by the facility they name.
+"""Per-site profiles: warning letters grouped by the facility they are about.
 
-A site is keyed by the first FEI number in its letter (FDA's facility identifier), or by company
-name when a letter names no FEI. Every number in a profile traces back to the letters listed in it.
+A site is keyed by the FEI number in the sentence naming the facility (FDA's facility
+identifier), else the first FEI in the letter, else the company name. Every count in a profile
+traces back to the letters listed in it, and each letter keeps the address text its location
+came from.
 """
 
 from __future__ import annotations
@@ -20,7 +22,10 @@ class SiteLetter:
     url: str
     letter_issue_date: str | None
     subject: str
-    cfr_sections: tuple[str, ...]
+    violation_sections: tuple[str, ...]  # 21 CFR sections in its violation headings
+    act_sections: tuple[str, ...]
+    site_address: str | None
+    place_source: str | None
 
 
 @dataclass(frozen=True)
@@ -31,7 +36,8 @@ class SiteProfile:
     country: str | None
     indian_state: str | None
     letters: tuple[SiteLetter, ...]  # newest first
-    cfr_section_counts: dict[str, int]  # section -> letters citing it, most cited first
+    cfr_section_counts: dict[str, int]  # violation-heading section -> letters, most first
+    act_section_counts: dict[str, int]
 
     @property
     def last_letter_date(self) -> str:
@@ -48,6 +54,11 @@ def facts_from_row(row: dict[str, Any]) -> LetterFacts:
     return LetterFacts(**{k: tuple(v) if isinstance(v, list) else v for k, v in row.items()})
 
 
+def site_key(fact: LetterFacts, company: str) -> str:
+    fei = fact.site_fei or (fact.fei_numbers[0] if fact.fei_numbers else None)
+    return f"FEI {fei}" if fei else f"company: {company.lower()}"
+
+
 def _company_from_url(url: str) -> str:
     return urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1]
 
@@ -61,8 +72,7 @@ def build_site_profiles(
     for fact in facts:
         ref = ref_by_url.get(fact.url)
         company = ref.company if ref else _company_from_url(fact.url)
-        key = f"FEI {fact.fei_numbers[0]}" if fact.fei_numbers else f"company: {company.lower()}"
-        groups.setdefault(key, []).append((ref, fact))
+        groups.setdefault(site_key(fact, company), []).append((ref, fact))
 
     profiles = []
     for key, members in groups.items():
@@ -72,11 +82,13 @@ def build_site_profiles(
                 url=fact.url,
                 letter_issue_date=ref.letter_issue_date if ref else None,
                 subject=ref.subject if ref else "",
-                cfr_sections=fact.cfr_sections,
+                violation_sections=fact.violation_sections,
+                act_sections=fact.act_sections,
+                site_address=fact.site_address,
+                place_source=fact.place_source,
             )
             for ref, fact in members
         )
-        counts = Counter(section for letter in letters for section in letter.cfr_sections)
         newest = members[0][1]
         profiles.append(
             SiteProfile(
@@ -88,11 +100,16 @@ def build_site_profiles(
                 country=newest.country,
                 indian_state=newest.indian_state,
                 letters=letters,
-                cfr_section_counts=dict(counts.most_common()),
+                cfr_section_counts=_counts(letter.violation_sections for letter in letters),
+                act_section_counts=_counts(letter.act_sections for letter in letters),
             )
         )
     profiles.sort(key=lambda p: p.last_letter_date, reverse=True)
     return profiles
+
+
+def _counts(per_letter: Iterable[tuple[str, ...]]) -> dict[str, int]:
+    return dict(Counter(item for items in per_letter for item in items).most_common())
 
 
 def _unique(values: Iterable[str]) -> tuple[str, ...]:

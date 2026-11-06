@@ -14,7 +14,12 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from p192.atlas.cfr import find_cfr_citations, find_ich_references, unique_in_order
+from p192.atlas.cfr import (
+    find_cfr_citations,
+    find_ich_references,
+    find_violation_citations,
+    unique_in_order,
+)
 from p192.common.html import Cell, html_to_text, parse_cell_html, parse_tables
 
 FDA_BASE = "https://www.fda.gov"
@@ -124,7 +129,7 @@ class LetterFacts:
     fei_numbers: tuple[str, ...]
     country: str | None  # where the facility is; see place_source
     indian_state: str | None
-    cfr_sections: tuple[str, ...]  # unique, reading order, e.g. ("211.192", "211.22")
+    cfr_sections: tuple[str, ...]  # every section mentioned, unique, reading order
     cfr_citations: tuple[str, ...]  # unique with paragraphs, e.g. ("211.22(d)",)
     ich_references: tuple[str, ...]
     text_chars: int
@@ -132,6 +137,8 @@ class LetterFacts:
     site_address: str | None = None  # that sentence's address, verbatim
     place_source: str | None = None  # "site address", "recipient address" or "letter header"
     act_sections: tuple[str, ...] = ()  # FD&C Act sections, e.g. ("501(a)(2)(B)",)
+    # sections cited in parentheses after a violation, as FDA does: "... (21 CFR 211.192)."
+    violation_sections: tuple[str, ...] = ()
 
 
 def column_map(headers: list[str]) -> dict[str, int]:
@@ -399,6 +406,9 @@ def parse_letter_text(url: str, text: str) -> LetterFacts:
         site_address=site_address,
         place_source=place_source,
         act_sections=tuple(unique_in_order(find_act_sections(text))),
+        violation_sections=tuple(
+            unique_in_order(c.section_key for c in find_violation_citations(text))
+        ),
     )
 
 

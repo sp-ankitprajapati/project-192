@@ -144,6 +144,8 @@ def test_real_letter_sun_pharma_site_is_the_plant_not_the_head_office():
         "211.34",
     )
     assert facts.act_sections == ("501(a)(2)(B)", "801(a)(3)")
+    # 211.34 appears only in the standard advice to hire a consultant, not as a violation
+    assert facts.violation_sections == ("211.113", "211.42", "211.63", "211.192", "211.67")
 
 
 def test_real_letter_to_a_us_head_office_about_an_indian_plant():

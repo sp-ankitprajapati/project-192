@@ -120,6 +120,7 @@ def cmd_fetch(args: argparse.Namespace, client: PoliteClient) -> int:
         refs = [ref for ref in refs if ref.is_drug_cgmp]
     refs = refs[: args.limit]
     facts = []
+    from_cache = 0
     for i, ref in enumerate(refs, 1):
         try:
             response = client.get(ref.url)
@@ -128,12 +129,16 @@ def cmd_fetch(args: argparse.Namespace, client: PoliteClient) -> int:
         except (FetchError, RobotsDisallowedError) as err:
             print(f"[{i}/{len(refs)}] skipped: {err}", file=sys.stderr)
             continue
+        from_cache += response.from_cache
         fact = parse_letter_html(ref.url, response.text())
         facts.append(fact)
         sections = ", ".join(fact.cfr_sections[:5]) or "no CFR sections found"
         print(f"[{i}/{len(refs)}] {ref.company[:45]} | {fact.country} | {sections}")
     write_jsonl(Path(args.out), facts)
-    print(f"wrote {len(facts)} letters to {args.out}")
+    fetched = len(facts) - from_cache
+    print(
+        f"wrote {len(facts)} letters to {args.out} ({fetched} downloaded, {from_cache} from cache)"
+    )
     return 0 if facts else 1
 
 
@@ -147,8 +152,10 @@ def cmd_summary(args: argparse.Namespace, client: PoliteClient) -> int:
     print(f"letters: {len(rows)} (India: {len(india)})")
     print("countries: " + _top(Counter(row["country"] or "unknown" for row in rows), 10))
     for label, subset in (("all letters", rows), ("India", india)):
-        counts = Counter(section for row in subset for section in row["cfr_sections"])
-        print(f"most-cited CFR sections, {label} (letters citing each): {_top(counts, args.top)}")
+        counts = Counter(s for row in subset for s in row.get("violation_sections", []))
+        print(f"CFR sections in violation headings, {label} (letters): {_top(counts, args.top)}")
+    act = Counter(section for row in rows for section in row.get("act_sections", []))
+    print("FD&C Act sections (letters citing each): " + _top(act, args.top))
     ich = Counter(code for row in rows for code in row["ich_references"])
     print("ICH references (letters citing each): " + _top(ich, args.top))
     return 0
@@ -187,10 +194,12 @@ def cmd_sites(args: argparse.Namespace, client: PoliteClient) -> int:
     print(f"{written} sites{scope}, {letters} letters; profiles in {args.out}")
     for p in profiles:
         place = p.indian_state or p.country or "country unknown"
-        top = ", ".join(list(p.cfr_section_counts)[:4]) or "no CFR sections found"
+        cfr = ", ".join(list(p.cfr_section_counts)[:5])
+        act = ", ".join(list(p.act_section_counts)[:2])
+        cites = "; ".join(x for x in (cfr and f"21 CFR {cfr}", act and f"FD&C Act {act}") if x)
         noun = "letter" if len(p.letters) == 1 else "letters"
         print(f"  {p.last_letter_date} | {p.companies[0][:42]} | {place} | {p.key}")
-        print(f"      {len(p.letters)} {noun}; cites {top}")
+        print(f"      {len(p.letters)} {noun}; violations cite {cites or 'nothing recognised'}")
     return 0 if written else 1
 
 

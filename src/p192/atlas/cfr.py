@@ -33,6 +33,13 @@ _JOINER_RE = re.compile(
 _BARE_SECTION_RE = re.compile(
     rf"§+\s*(?P<part>\d{{3}})\.(?P<section>\d{{1,4}}[a-z]?)(?!\d)(?!\.\d){_PARAS}"
 )
+# FDA ends each numbered violation with the rule it breaks, in parentheses: "... (21 CFR 211.192)."
+# One real letter left the parenthesis open ("(21 CFR 211.42(c)(10). Your ..."), so the end of
+# the sentence also closes it.
+_VIOLATION_PAREN_RE = re.compile(
+    rf"\(\s*\d{{1,2}}\s*{_CFR}\s*(?:[^().]|\.(?!\s)|\([^()]*\))*(?:\)|(?=\.(?:\s|$)))",
+    re.IGNORECASE,
+)
 _ICH_RE = re.compile(
     r"\bICH\s+(?P<code>[QEMS]\d{1,2}[A-Z]?)(?:\s*\((?P<rev>R\d)\))?", re.IGNORECASE
 )
@@ -97,6 +104,16 @@ def find_cfr_citations(text: str) -> list[CfrCitation]:
     for bare in _BARE_SECTION_RE.finditer(text):
         found.setdefault(bare.start("part"), _citation(FDA_TITLE, bare))
     return [found[start] for start in sorted(found)]
+
+
+def find_violation_citations(text: str) -> list[CfrCitation]:
+    """Citations inside "(21 CFR ...)" parentheses: the rules FDA says each violation breaks.
+
+    Leaves out mentions in running text, such as the standard advice to hire "a consultant
+    qualified as set forth in 21 CFR 211.34", which would otherwise top every count.
+    """
+    spans = [match.span() for match in _VIOLATION_PAREN_RE.finditer(text)]
+    return [c for c in find_cfr_citations(text) if any(a <= c.start < b for a, b in spans)]
 
 
 def find_ich_references(text: str) -> list[IchReference]:
