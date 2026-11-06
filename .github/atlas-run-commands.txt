@@ -1,6 +1,6 @@
-# Indian sites: every letter FDA's full-text search finds for "India", then the drug CGMP ones.
-# Country is decided from each letter's own address block, not from the search.
+# Re-run on the India branch with the final parser. This branch's cache holds every page the
+# first run downloaded, so nothing is fetched from FDA again.
 list --search India
 fetch --limit 60
 summary
-save-fixtures --count 100 --fixture-dir tests/fixtures/fda/run
+sites --country India
