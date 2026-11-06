@@ -50,6 +50,10 @@ uv run python -m p192.atlas precedents --section 211.192 --country India \
 and when to rerun it are in `docs/decisions/0003-redpen-precedents.md`; never edit those files
 by hand.
 
+The `atlas-weekly` workflow keeps the India atlas current on the `atlas-data` branch: every
+Wednesday it checks FDA's listing, downloads only new letters, and commits the tables, pages and
+log there (`docs/decisions/0006-atlas-data-branch.md`).
+
 `observations` reads a saved copy of FDA's yearly "Inspection Observations" spreadsheet and, with
 `--redpen-out`, writes red pen's Form 483 baseline, `src/p192/redpen/form483.json`
 (`docs/decisions/0004-redpen-form483-baseline.md`).

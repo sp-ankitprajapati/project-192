@@ -217,3 +217,26 @@ def test_post_json_does_not_cache_a_reply_the_check_rejects(site, make_client):
         with pytest.raises(ValueError):
             client.post_json(site.base_url + "/api", {"q": 1}, check=reject)
     assert len(site.posts) == 2  # asked again: nothing was cached
+
+
+def test_refresh_fetches_again_and_replaces_the_cached_copy(site, make_client):
+    site.respond("/listing", "week 1")
+    site.respond("/listing", "week 2")
+    client, _ = make_client()
+
+    assert client.get(site.base_url + "/listing").text() == "week 1"
+    assert client.get(site.base_url + "/listing").text() == "week 1"  # cached
+    assert client.get(site.base_url + "/listing", refresh=True).text() == "week 2"
+    assert client.get(site.base_url + "/listing").text() == "week 2"  # the new copy is kept
+    assert site.hits["/listing"] == 2
+
+
+def test_remember_puts_a_saved_page_in_the_cache(make_client):
+    client, _ = make_client()
+
+    client.remember("https://example.org/letter", b"<p>saved</p>", "text/html", "2026-11-06")
+
+    cached = client.cached("https://example.org/letter")
+    assert (cached.body, cached.fetched_at) == (b"<p>saved</p>", "2026-11-06")
+    assert client.get("https://example.org/letter").from_cache
+    assert client.network_requests == 0

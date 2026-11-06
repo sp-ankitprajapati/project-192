@@ -167,3 +167,15 @@ def test_command_hides_credentials_that_fda_echoes_back(site, make_client, monke
     err = capsys.readouterr().err
     assert "Not Authorized" in err
     assert CREDENTIALS.user not in err and CREDENTIALS.key not in err
+
+
+def test_refresh_asks_fda_again(site, make_client):
+    site.respond("/v1/inspections_citations", _reply([], code=412))
+    client, _ = make_client()
+    url = site.base_url + "/v1/inspections_citations"
+
+    fetch_citations(client, CREDENTIALS, {"FEINumber": [1]}, url=url)
+    fetch_citations(client, CREDENTIALS, {"FEINumber": [1]}, url=url)
+    assert len(site.posts) == 1
+    fetch_citations(client, CREDENTIALS, {"FEINumber": [1]}, url=url, refresh=True)
+    assert len(site.posts) == 2

@@ -42,15 +42,10 @@ Then record the answers in CLAUDE.md's domain notes and drop the `TODO(verify)` 
 
 ## First real run
 
-Push to branch `atlas/run-5`, whose Actions cache holds the 55 India letters, so they are not
-downloaded again. Use these lines in `.github/atlas-run-commands.txt`:
-
-```
-list --search India
-fetch --limit 60
-citations --country India --since 2021-01-01 --program-area Drugs
-sites --country India --citations data/processed/form483_citations.jsonl
-```
+Once the secrets are set, run the `atlas-weekly` workflow by hand: on GitHub, open Actions,
+choose atlas-weekly and press "Run workflow". It already runs
+`citations --country India --since 2021-01-01 --program-area Drugs --refresh` and adds the
+result to the site profiles (decision 0006). Its log lands in `runs/` on the `atlas-data` branch.
 
 ## Why
 
