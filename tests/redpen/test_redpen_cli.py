@@ -1,8 +1,11 @@
 import json
+from dataclasses import asdict
 
 from conftest import FIXTURES
 
-from p192.redpen.__main__ import main
+from p192.redpen.__main__ import PRECEDENT_NOTE, main, precedent_lines
+from p192.redpen.checks import Flag
+from p192.redpen.precedents import PrecedentScope, PrecedentSet, load_precedents
 
 INVESTIGATIONS = FIXTURES / "synthetic" / "investigations"
 
@@ -27,3 +30,49 @@ def test_json_output_includes_rule_cards(capsys):
     assert [f["check_id"] for f in oos["flags"]] == ["RP006"]
     assert set(oos["rules"]) == {"FDA-OOS-2022", "21CFR211.192"}
     assert thorough["flags"] == []
+
+
+def test_text_output_shows_precedent_counts_beside_their_scope(capsys):
+    assert main([str(INVESTIGATIONS / "weak_human_error.md")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    found = load_precedents()
+
+    counts = [line for line in lines if "letters that cite 21 CFR 211.192" in line]
+    assert len(counts) == 2  # RP001 and RP002; RP004 and RP005 rest on ICH Q10
+    assert all(f"Scope: {found.scope.scope}." in line for line in counts)
+    assert counts[0].startswith(
+        f"  FDA precedent ({found.scope.topics['RP001']}): {found.letters('RP001')} of 15 letters"
+    )
+    example = lines[lines.index(counts[0]) + 1]
+    first = found.for_check("RP001")[0]
+    assert example.startswith(f"  E.g. {first.company} (FEI {first.fei}), MARCS-CMS")
+    assert f'violation {first.violation}: "{first.excerpt}" {first.url}' in example
+    none = [line for line in lines if line.startswith("  FDA precedent: none in v1.")]
+    assert len(none) == 2
+    assert "this one rests on ICH Q10, section 3.2.2." in none[0]
+    assert PRECEDENT_NOTE in lines
+
+
+def test_precedent_lines_with_no_matching_letters_still_give_the_scope():
+    scope = PrecedentScope("letters about X", "211.192", 10, 4, {"RP003": "no conclusion"})
+    flag = Flag("RP003", "major", "t", "e", "q", ("21CFR211.192",), ())
+    lines = precedent_lines(flag, PrecedentSet(scope, ()))
+    assert lines == [
+        "  FDA precedent (no conclusion): 0 of 4 letters that cite 21 CFR 211.192 as a numbered "
+        "violation. Scope: letters about X."
+    ]
+
+
+def test_json_output_includes_full_precedent_records_and_their_scope(capsys):
+    assert main([str(INVESTIGATIONS / "oos_retest.md"), "--json"]) == 0
+    (result,) = json.loads(capsys.readouterr().out)
+    found = load_precedents()
+
+    (flag,) = result["flags"]
+    assert flag["precedents"] == [asdict(p) for p in found.for_check("RP006")]
+    assert set(flag["precedents"][0]) == {
+        "check_id", "section", "company", "fei", "marcs_cms", "letter_date", "url",
+        "violation", "excerpt",
+    }  # fmt: skip
+    assert result["precedent_scope"]["scope"] == found.scope.scope
+    assert result["precedent_scope"]["letters_with_section_violation"] == 15

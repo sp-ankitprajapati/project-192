@@ -9,13 +9,22 @@ Update it when a piece of work lands.
   listing through the page's own JSON endpoint; `fetch` downloads drug CGMP letters and
   extracts the plant's FEI and address, country and Indian state, 21 CFR sections cited in
   violation headings, FD&C Act sections and ICH references; `sites --country India` builds
-  one profile per plant, with the source letter for every count.
+  one profile per plant, with the source letter for every count. `find_violations`
+  (`atlas/violations.py`) splits a letter into its numbered violations.
 - **First India run.** 55 drug CGMP letters, May 2021 to October 2026; 54 concern plants in
   India. Log: `docs/runs/atlas-run-42180018472.txt`. The 55 letter pages and the derived
   tables (`warning_letters.jsonl`, `warning_letter_facts.jsonl`, `sites.jsonl`) are on branch
   `atlas/run-5` only, because `data/` is gitignored.
 - **Red pen v0** (`src/p192/redpen/`). Seven deterministic checks (RP001 to RP007) on a
   de-identified investigation report; each flag names its rule and the report paragraph.
+- **Red pen precedents** (decision 0003). Flags RP001, RP002, RP003, RP006 and RP007 now carry
+  FDA warning-letter precedents: company, FEI, MARCS-CMS number, date, violation number and one
+  verbatim sentence of FDA's findings, with the scope printed beside every count. The 31 records
+  from 14 letters are in `src/p192/redpen/precedents.jsonl`, generated offline by
+  `python -m p192.atlas precedents` from the run-5 pages, and every match was checked by hand.
+  RP004 and RP005 (ICH Q10) have none in v1. Of the 54 Indian-plant letters, 16 cite 21 CFR
+  211.192 in violation parentheses, and in 15 it heads a numbered violation; Kenil (2025) cites
+  it only inside a quality-unit violation.
 - **FDA downloads** run on GitHub Actions (`atlas-run`; decision 0002), because cloud Claude
   sessions on claude.ai cannot reach fda.gov.
 
@@ -24,13 +33,10 @@ Update it when a piece of work lands.
 1. **Form 483 citation data** (Phase 0, item 1; not started). FDA publishes inspection
    observation data by fiscal year on its "Inspection Observations" page. TODO(verify): the
    page URL and the file columns; save a real file with `download` before writing a parser.
-2. **Connect the atlas to red pen.** Back each red pen flag with real warning-letter evidence:
-   RP001, RP002, RP003, RP006 and RP007 cite 21 CFR 211.192, which appears in the violation
-   headings of 16 of the 54 Indian-plant letters (run log above); link those letters.
-3. **A home for derived tables** that later sessions can read without re-downloading, for
+2. **A home for derived tables** that later sessions can read without re-downloading, for
    example a data branch that a scheduled `atlas-run` on main updates. Decide first and record
    it in `docs/decisions/`.
-4. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
+3. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
 
 ## Open items for the repository owner
 

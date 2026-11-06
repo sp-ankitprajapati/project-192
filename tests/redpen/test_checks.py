@@ -2,6 +2,7 @@ import pytest
 from conftest import FIXTURES
 
 from p192.redpen.checks import review
+from p192.redpen.precedents import PrecedentScope, PrecedentSet
 from p192.redpen.report import load_report, parse_report
 from p192.redpen.rules import RULES
 
@@ -78,3 +79,17 @@ def test_every_cited_rule_exists_and_paraphrases_say_so():
         assert rule.url.startswith("https://")
         if rule.quote:
             assert "quote checked" in rule.checked
+
+
+def test_flags_carry_their_checks_precedents():
+    flags = {f.check_id: f for f in review(load_report(INVESTIGATIONS / "weak_human_error.md"))}
+
+    assert flags["RP001"].precedents
+    assert {p.check_id for p in flags["RP001"].precedents} == {"RP001"}
+    assert flags["RP004"].precedents == ()  # ICH Q10 checks get none in v1
+
+
+def test_review_uses_the_precedents_it_is_given():
+    empty = PrecedentSet(PrecedentScope("none", "211.192", 0, 0, {}), ())
+    flags = review(load_report(INVESTIGATIONS / "weak_human_error.md"), precedents=empty)
+    assert all(f.precedents == () for f in flags)

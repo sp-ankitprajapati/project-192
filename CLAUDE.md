@@ -135,3 +135,13 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   Part 211 section at all.
   Examples: `tests/fixtures/fda/sun-pharmaceutical-industries-ltd-636199-10162023.html`,
   `tests/fixtures/fda/hikal-limited-709370-08202025.html`
+- A numbered violation runs from its numbered heading to the next one, and the last one ends
+  at the first closing section ("Data Integrity Remediation", "CGMP Consultant Recommended",
+  "Conclusion" and others). Inside a violation, FDA's findings come first, and
+  "In response to this letter" starts its requests; that holds for all 15 India-run
+  violations headed 21 CFR 211.192. Some violations contain numbered lists of their own
+  (Intas, July 2023; Indoco 2024). A quality-unit violation can cite other sections in its
+  sub-findings: Kenil (2025) cites 21 CFR 211.192 only that way. Two India letters number no
+  violations (Jagsonpal 2025, Madhu Instruments 2024). Checked on the 55 letters of run
+  42180018472 (`src/p192/atlas/violations.py`, decision 0003).
+  Example: `tests/fixtures/fda/viatris-inc-690897-12192024.html`

@@ -7,6 +7,8 @@ uv run python -m p192.atlas fetch          # drug CGMP letter pages -> facts per
 uv run python -m p192.atlas summary        # rules cited in violations, overall and India
 uv run python -m p192.atlas sites --country India  # one profile per facility (FEI)
 uv run python -m p192.atlas save-fixtures  # copy a few cached letters into tests
+uv run python -m p192.atlas precedents --section 211.192 --country India --pages DIR --scope TEXT
+                                           # red pen precedents from saved pages, offline
 uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
 """
 
@@ -31,7 +33,9 @@ from p192.atlas.letters import (
     parse_letter_html,
     parse_listing_html,
 )
+from p192.atlas.precedents import find_precedents, precedent_metadata
 from p192.atlas.sites import build_site_profiles, facts_from_row, ref_from_row
+from p192.common.html import html_to_text
 from p192.common.http import (
     DEFAULT_CACHE_DIR,
     BlockedError,
@@ -44,6 +48,7 @@ from p192.common.jsonl import read_jsonl, write_jsonl
 REFS_PATH = Path("data/processed/warning_letters.jsonl")
 FACTS_PATH = Path("data/processed/warning_letter_facts.jsonl")
 SITES_PATH = Path("data/processed/sites.jsonl")
+PRECEDENTS_PATH = Path("src/p192/redpen/precedents.jsonl")
 PROBE_DIR = Path("data/raw/probe")
 FIXTURE_DIR = Path("tests/fixtures/fda")
 
@@ -162,6 +167,12 @@ def cmd_summary(args: argparse.Namespace, client: PoliteClient) -> int:
     return 0
 
 
+def page_name(url: str) -> str:
+    """The file name `save-fixtures` gives a letter's page: its URL's last part, plus .html."""
+    slug = urllib.parse.urlsplit(url).path.rstrip("/").rsplit("/", 1)[-1] or "letter"
+    return f"{slug}.html"
+
+
 def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
     fixture_dir = Path(args.fixture_dir)
     fixture_dir.mkdir(parents=True, exist_ok=True)
@@ -174,8 +185,7 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
         if cached is None:
             print(f"not in cache, skipped: {row['url']}", file=sys.stderr)
             continue
-        slug = urllib.parse.urlsplit(row["url"]).path.rstrip("/").rsplit("/", 1)[-1] or "letter"
-        name = f"{slug}.html"
+        name = page_name(row["url"])
         (fixture_dir / name).write_bytes(cached.body)
         index.append({"file": name, "url": row["url"], "fetched_at": cached.fetched_at, **row})
     (fixture_dir / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
@@ -202,6 +212,45 @@ def cmd_sites(args: argparse.Namespace, client: PoliteClient) -> int:
         print(f"  {p.last_letter_date} | {p.companies[0][:42]} | {place} | {p.key}")
         print(f"      {len(p.letters)} {noun}; violations cite {cites or 'nothing recognised'}")
     return 0 if written else 1
+
+
+def cmd_precedents(args: argparse.Namespace, client: PoliteClient) -> int:
+    """Reads listing rows and saved letter pages only; never uses the network client."""
+    refs = [ref for ref in map(ref_from_row, _rows(args.refs, "list")) if ref.is_drug_cgmp]
+    pages = Path(args.pages)
+    missing = [ref for ref in refs if not (pages / page_name(ref.url)).is_file()]
+    if missing:
+        print(
+            f"{len(missing)} of {len(refs)} drug CGMP letters in {args.refs} have no saved page "
+            f"in {pages}, e.g. {page_name(missing[0].url)}; counts would be wrong without them",
+            file=sys.stderr,
+        )
+        return 1
+    letters = [
+        (ref, html_to_text((pages / page_name(ref.url)).read_text(encoding="utf-8")))
+        for ref in refs
+    ]
+    run = find_precedents(letters, section=args.section, country=args.country)
+    out = Path(args.out)
+    written = write_jsonl(out, run.precedents)
+    meta_path = out.with_suffix(".meta.json")
+    meta = precedent_metadata(run, args.scope, args.section, args.country)
+    meta_path.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    sources = ", ".join(f"{source} {n}" for source, n in run.country_sources.items())
+    print(
+        f"read {run.letters_read} letters; {run.letters_in_scope} about plants in {args.country} "
+        f"(country from: {sources or 'none'}), {run.first_letter_date} to {run.last_letter_date}"
+    )
+    print(
+        f"21 CFR {args.section}: cited in the violations of {run.letters_citing_section} letters, "
+        f"heading a numbered violation in {run.letters_with_section_violation}; "
+        f"{run.letters_without_numbered_violations} letters number no violations"
+    )
+    for check_id, label in meta["topics"].items():
+        print(f"  {check_id} ({label}): {run.letters_by_check[check_id]} letters")
+    print(f"wrote {written} precedents to {out} and their scope to {meta_path}")
+    return 0 if run.letters_in_scope else 1
 
 
 def cmd_download(args: argparse.Namespace, client: PoliteClient) -> int:
@@ -266,6 +315,21 @@ def build_parser() -> argparse.ArgumentParser:
     sites.add_argument("--country", help="only sites in this country, e.g. India")
     sites.add_argument("--out", default=str(SITES_PATH))
     sites.set_defaults(handler=cmd_sites)
+
+    precedents = sub.add_parser(
+        "precedents", help="red pen precedents from saved letter pages (no network)"
+    )
+    precedents.add_argument("--section", required=True, help="21 CFR section, e.g. 211.192")
+    precedents.add_argument("--country", required=True, help="where the plants are, e.g. India")
+    precedents.add_argument("--refs", default=str(REFS_PATH), help="listing rows (JSON Lines)")
+    precedents.add_argument(
+        "--pages", required=True, help="saved letter pages, named as save-fixtures names them"
+    )
+    precedents.add_argument(
+        "--scope", required=True, help="what the letters are, stored for red pen to print"
+    )
+    precedents.add_argument("--out", default=str(PRECEDENTS_PATH))
+    precedents.set_defaults(handler=cmd_precedents)
 
     download = sub.add_parser("download", help="save one URL (or FDA path) to a file, politely")
     download.add_argument("url", help="full URL, or a path on www.fda.gov")

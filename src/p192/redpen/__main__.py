@@ -12,6 +12,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from p192.redpen.checks import Flag, review
+from p192.redpen.precedents import PrecedentSet, load_precedents
 from p192.redpen.report import Report, load_report
 from p192.redpen.rules import RULES
 
@@ -19,9 +20,37 @@ DISCLAIMER = (
     "Red pen v0 is a deterministic checklist for a qualified reviewer. It does not approve, "
     "reject or close anything."
 )
+PRECEDENT_NOTE = (
+    "Precedent counts are lower bounds: letters whose findings match a fixed wording pattern, "
+    "each match checked by hand (docs/decisions/0003-redpen-precedents.md)."
+)
 
 
-def format_text(report: Report, flags: list[Flag]) -> str:
+def precedent_lines(flag: Flag, found: PrecedentSet) -> list[str]:
+    """The flag's FDA precedent: a count with its scope beside it, and the newest example."""
+    scope = found.scope
+    if flag.check_id not in scope.topics:
+        rules = " and ".join(RULES[rule_id].citation for rule_id in flag.rules)
+        return [
+            f"  FDA precedent: none in v1. Precedents are linked only to checks that rest on "
+            f"21 CFR {scope.section}; this one rests on {rules}."
+        ]
+    count = (
+        f"{found.letters(flag.check_id)} of {scope.letters_with_section_violation} letters "
+        f"that cite 21 CFR {scope.section} as a numbered violation"
+    )
+    lines = [f"  FDA precedent ({scope.topics[flag.check_id]}): {count}. Scope: {scope.scope}."]
+    if flag.precedents:
+        p = flag.precedents[0]
+        lines.append(
+            f"  E.g. {p.company} (FEI {p.fei or 'not given'}), MARCS-CMS {p.marcs_cms}, "
+            f'{p.letter_date}, violation {p.violation}: "{p.excerpt}" {p.url}'
+        )
+    return lines
+
+
+def format_text(report: Report, flags: list[Flag], found: PrecedentSet | None = None) -> str:
+    found = load_precedents() if found is None else found
     majors = sum(f.severity == "major" for f in flags)
     lines = [
         f"Red pen: {report.doc_id}, {len(report.paragraphs)} paragraphs, "
@@ -37,19 +66,28 @@ def format_text(report: Report, flags: list[Flag]) -> str:
         for rule_id in flag.rules:
             rule = RULES[rule_id]
             lines.append(f"  Rule: {rule.citation}, {rule.title}. {rule.url}")
+        lines += precedent_lines(flag, found)
     if not flags:
         lines += ["", "No flags: none of the v0 checks fired. This is not a sign-off."]
+    if any(flag.check_id in found.scope.topics for flag in flags):
+        lines += ["", PRECEDENT_NOTE]
     lines += ["", DISCLAIMER]
     return "\n".join(lines)
 
 
-def to_json(report: Report, flags: list[Flag]) -> dict[str, object]:
+def to_json(
+    report: Report, flags: list[Flag], found: PrecedentSet | None = None
+) -> dict[str, object]:
+    found = load_precedents() if found is None else found
     used = sorted({rule_id for flag in flags for rule_id in flag.rules})
     return {
         "doc_id": report.doc_id,
         "paragraphs": len(report.paragraphs),
         "flags": [asdict(flag) for flag in flags],
         "rules": {rule_id: asdict(RULES[rule_id]) for rule_id in used},
+        # what every flag's precedents are drawn from; counts are distinct letter URLs
+        "precedent_scope": found.scope.as_dict(),
+        "precedent_note": PRECEDENT_NOTE,
         "disclaimer": DISCLAIMER,
     }
 
