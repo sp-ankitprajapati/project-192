@@ -33,7 +33,25 @@
     "ich_references": [
       "Q10"
     ],
-    "text_chars": 26659
+    "text_chars": 26659,
+    "site_fei": "3020826443",
+    "site_address": null,
+    "place_source": "recipient address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "501(a)(4)(A)",
+      "721(a)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.194",
+      "211.84",
+      "211.22",
+      "211.100",
+      "211.25",
+      "211.160"
+    ]
   },
   {
     "file": "reliance-life-sciences-private-limited-730801-08182026.html",
@@ -56,7 +74,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 25936
+    "text_chars": 25936,
+    "site_fei": "3009510975",
+    "site_address": "Dhirubhai Ambani Life Sciences Centre, R-282 Ttc Area Of MIDC, Thane Belapur Road, Rabale, Navi Mumbai, Maharashtra, 400701 India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.194",
+      "211.113"
+    ]
   },
   {
     "file": "shoolin-pharma-chem-llp-734100-08182026.html",
@@ -73,7 +102,16 @@
     "ich_references": [
       "Q7"
     ],
-    "text_chars": 21483
+    "text_chars": 21483,
+    "site_fei": "3038200383",
+    "site_address": "Block/Survey No. 408, B/h. Ratnamani Tubes, Nr. Maruti Inox, Indrad, Dist. Mehsana, Gujarat, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(A)",
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "eugia-pharma-specialities-limited-730469-08132026.html",
@@ -96,7 +134,18 @@
       "211.113(b)"
     ],
     "ich_references": [],
-    "text_chars": 17043
+    "text_chars": 17043,
+    "site_fei": "3011960448",
+    "site_address": "Sy. No. 550, 551, & 552 Kolthur Village",
+    "place_source": "recipient address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.42",
+      "211.113"
+    ]
   },
   {
     "file": "auriga-research-pvt-ltd-730694-08122026.html",
@@ -107,7 +156,7 @@
       "3019975128"
     ],
     "country": "India",
-    "indian_state": "Delhi",
+    "indian_state": "Karnataka",
     "cfr_sections": [
       "211.194",
       "211.22",
@@ -119,7 +168,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 15735
+    "text_chars": 15735,
+    "site_fei": "3019975128",
+    "site_address": "No. 136, 6th Cross, 2nd Stage, Yeshwanthpur Industrial Suburb, Bengaluru, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.194",
+      "211.22"
+    ]
   },
   {
     "file": "dabur-india-limited-728828-07242026.html",
@@ -130,7 +190,7 @@
       "3001413302"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Dadra and Nagar Haveli and Daman and Diu",
     "cfr_sections": [
       "211.22",
       "211.194",
@@ -144,7 +204,20 @@
       "211.100(a)"
     ],
     "ich_references": [],
-    "text_chars": 23805
+    "text_chars": 23805,
+    "site_fei": "3001413302",
+    "site_address": "Survey No. 225/4/1, Village: Saily, Silvassa, Dadra and Nagar Haveli and Daman and Diu",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.194",
+      "211.67",
+      "211.100"
+    ]
   },
   {
     "file": "shimoga-chemicals-727904-07132026.html",
@@ -162,7 +235,15 @@
       "Q10",
       "Q7"
     ],
-    "text_chars": 25027
+    "text_chars": 25027,
+    "site_fei": "3033881432",
+    "site_address": "W57A, MIDC, Kupwad, Sangli, Maharashtra, 416436, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "biomylz-pvt-ltd-729483-07132026.html",
@@ -173,7 +254,7 @@
       "3013697420"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Karnataka",
     "cfr_sections": [
       "211.22",
       "211.100",
@@ -196,7 +277,22 @@
     "ich_references": [
       "Q10"
     ],
-    "text_chars": 22386
+    "text_chars": 22386,
+    "site_fei": "3013697420",
+    "site_address": "#21 - D #21 - D Building No 1, Bengaluru, Karnataka, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "510(j)",
+      "502(o)",
+      "510(j)(1)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.100",
+      "211.160"
+    ]
   },
   {
     "file": "wizcure-pharmaa-private-limited-726378-06242026.html",
@@ -207,7 +303,7 @@
       "3030304532"
     ],
     "country": "India",
-    "indian_state": "Haryana",
+    "indian_state": "Rajasthan",
     "cfr_sections": [
       "211.194",
       "211.42",
@@ -223,7 +319,20 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 28243
+    "text_chars": 28243,
+    "site_fei": "3030304532",
+    "site_address": "H-881, Phase III, RIICO Industrial Area Bhiwadi, Rajasthan, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.194",
+      "211.42",
+      "211.113",
+      "211.67"
+    ]
   },
   {
     "file": "umendra-life-sciences-private-limited-721752-06022026.html",
@@ -247,7 +356,20 @@
       "211.84(d)(2)"
     ],
     "ich_references": [],
-    "text_chars": 15256
+    "text_chars": 15256,
+    "site_fei": "3035187076",
+    "site_address": "New Survey No. 211, Village Account No. 170 Old Block / Survey No. 158, Bavla, Taulka Mauje, Amipura, Ahmedabad, Gujarat",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "501(b)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.84"
+    ]
   },
   {
     "file": "zydus-lifesciences-limited-722576-06022026.html",
@@ -258,7 +380,7 @@
       "3005430968"
     ],
     "country": "India",
-    "indian_state": "Gujarat",
+    "indian_state": "Himachal Pradesh",
     "cfr_sections": [
       "211.84",
       "211.22"
@@ -270,7 +392,19 @@
     "ich_references": [
       "Q10"
     ],
-    "text_chars": 12655
+    "text_chars": 12655,
+    "site_fei": "3005430968",
+    "site_address": "Village Swaraj Majra, P.O. Baddi, Tehsil-Nalagarh, Solan Himachal Pradesh",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.84",
+      "211.22"
+    ]
   },
   {
     "file": "gopaldas-visram-co-ltd-721755-06022026.html",
@@ -296,7 +430,21 @@
       "211.84(e)"
     ],
     "ich_references": [],
-    "text_chars": 14876
+    "text_chars": 14876,
+    "site_fei": "3009565091",
+    "site_address": "Plot No. A /327, TTC Industrial Area, M.I.D.C., Mahape, Navi Mumbai, Maharashtra",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "501(b)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.192",
+      "211.84"
+    ]
   },
   {
     "file": "alchymars-icm-sm-private-limited-724429-05212026.html",
@@ -315,7 +463,15 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 10599
+    "text_chars": 10599,
+    "site_fei": "3005216842",
+    "site_address": "A-14 & 20 Sidco Pharmaceutical Complex, Alathur, Tamil Nadu",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "flowchem-pharma-private-limited-720719-03112026.html",
@@ -326,11 +482,19 @@
       "3019853324"
     ],
     "country": "India",
-    "indian_state": "Karnataka",
+    "indian_state": "Andhra Pradesh",
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 16898
+    "text_chars": 16898,
+    "site_fei": "3019853324",
+    "site_address": "Plot No. 2B-2 & 2C, Survey No. 7(p) & 8(p), Gollapuram Industrial Park, Hindupur Taluk, Andhra Pradesh",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "tentamus-india-private-limited-720463-03032026.html",
@@ -355,7 +519,20 @@
     "ich_references": [
       "Q10"
     ],
-    "text_chars": 21836
+    "text_chars": 21836,
+    "site_fei": "3010960741",
+    "site_address": "3-31/33, Part Sy. No. 123, 124,125 & 142, Kompally, Quthbullapur, Hyderabad, Telangana State",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "501(j)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.192",
+      "211.160"
+    ]
   },
   {
     "file": "cdymax-india-pharma-private-limited-715022-11132025.html",
@@ -370,7 +547,15 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 14283
+    "text_chars": 14283,
+    "site_fei": "3009882550",
+    "site_address": "77d & 116/117, KIADB Industrial Area, Jigani, Bangalore, Karnataka",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "somerset-therapeutics-private-limited-711340-09042025.html",
@@ -380,8 +565,8 @@
     "fei_numbers": [
       "3003821988"
     ],
-    "country": "United States",
-    "indian_state": null,
+    "country": "India",
+    "indian_state": "Karnataka",
     "cfr_sections": [
       "314.81",
       "211.192",
@@ -396,7 +581,20 @@
       "314.81(b)(1)(ii)"
     ],
     "ich_references": [],
-    "text_chars": 22533
+    "text_chars": 22533,
+    "site_fei": "3003821988",
+    "site_address": "54/1 Budihal (Boodihal) Village, Nelamangala, Bengaluru, Karnataka, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "505(k)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.42",
+      "211.113"
+    ]
   },
   {
     "file": "hikal-limited-709370-08202025.html",
@@ -413,7 +611,15 @@
     "ich_references": [
       "Q7"
     ],
-    "text_chars": 14842
+    "text_chars": 14842,
+    "site_fei": "3003560263",
+    "site_address": "72 - 82 / A Kiadb Industrial Area, Jigani, Karnataka, 560105, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "amneal-pharmaceuticals-llc-709894-08272025.html",
@@ -423,8 +629,8 @@
     "fei_numbers": [
       "3018907202"
     ],
-    "country": "United States",
-    "indian_state": null,
+    "country": "India",
+    "indian_state": "Gujarat",
     "cfr_sections": [
       "211.192",
       "211.160"
@@ -434,7 +640,18 @@
       "211.160(b)"
     ],
     "ich_references": [],
-    "text_chars": 16678
+    "text_chars": 16678,
+    "site_fei": "3018907202",
+    "site_address": "506 Survey No., near Sachana Kalyanpura Road Palli, Gujarat, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.160"
+    ]
   },
   {
     "file": "shiva-analyticals-private-limited-707857-07232025.html",
@@ -457,7 +674,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 12495
+    "text_chars": 12495,
+    "site_fei": "3006192929",
+    "site_address": "Plot 24D (P) and 34D KIADB Industrial Area, Hoskote, Bangaluru, Karnataka State, 562114, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.22"
+    ]
   },
   {
     "file": "macsen-drugs-698202-03052025.html",
@@ -472,7 +700,14 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 7807
+    "text_chars": 7807,
+    "site_fei": "3015794560",
+    "site_address": "F-261, 262, 263 Riico Industrial Area Gudli, Tehsil Mavli, Udaipur, Rajasthan, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "glenmark-pharmaceuticals-limited-708270-07112025.html",
@@ -486,7 +721,7 @@
       "3011585599"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Madhya Pradesh",
     "cfr_sections": [
       "211.192",
       "211.166",
@@ -500,7 +735,19 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 25144
+    "text_chars": 25144,
+    "site_fei": "3008565058",
+    "site_address": "Phase \u2013 II, Sector III, Plot No 2, Pharma Zone, SEZ, Pithampur, Madhya Pradesh, 454774 India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.166",
+      "211.160"
+    ]
   },
   {
     "file": "kenil-healthcare-private-limited-704786-06122025.html",
@@ -534,7 +781,23 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 19703
+    "text_chars": 19703,
+    "site_fei": "3022380309",
+    "site_address": "Plot No. 319, Village Acharasan, Ankhol-Vamaj Road, Tal-Kadi, District Mehsana, Gujarat",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.67",
+      "211.42",
+      "211.22",
+      "211.100",
+      "211.166",
+      "211.188",
+      "211.192"
+    ]
   },
   {
     "file": "mentha-allied-products-private-ltd-700242-04162025.html",
@@ -549,7 +812,16 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 18441
+    "text_chars": 18441,
+    "site_fei": "3004293613",
+    "site_address": "16th Km Rampur-Swar Road, Rampur, Uttar Pradesh, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "501(b)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "aspen-biopharma-labs-private-limited-698665-03052025.html",
@@ -566,7 +838,14 @@
     "ich_references": [
       "Q7"
     ],
-    "text_chars": 16875
+    "text_chars": 16875,
+    "site_fei": "3012796281",
+    "site_address": "Plot 10, Phase \u2013 II; Lalgadi Malakpet Village, Rangareddy, Hyderabad, Telangana, 500078, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "granules-india-limited-697115-02262025.html",
@@ -589,7 +868,19 @@
       "211.68(a)"
     ],
     "ich_references": [],
-    "text_chars": 14428
+    "text_chars": 14428,
+    "site_fei": "3004097901",
+    "site_address": "Survey No 160/A, 161/E, 162 and 174/A, Gagillapur Village, Dundigal-Gandimaisamma Mandal, Medchal-Malkhajgiri District, Telangana",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.67",
+      "211.58",
+      "211.68"
+    ]
   },
   {
     "file": "jagsonpal-pharmaceuticals-limited-693134-02052025.html",
@@ -600,7 +891,7 @@
       "3004153045"
     ],
     "country": "India",
-    "indian_state": "Haryana",
+    "indian_state": "Rajasthan",
     "cfr_sections": [
       "207.57",
       "207.41",
@@ -614,7 +905,20 @@
     "ich_references": [
       "Q7"
     ],
-    "text_chars": 11700
+    "text_chars": 11700,
+    "site_fei": "3004153045",
+    "site_address": "B-1124, RIICO Industrial Area, Phase-III, Bhiwadi Dist., Alwar, Rajasthan, on March 20, March 27, and April 3, 2024",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "510(j)",
+      "502(o)",
+      "501(j)",
+      "510(j)(1)",
+      "510(j)(2)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "global-calcium-pvt-limited-692000-01162025.html",
@@ -625,13 +929,21 @@
       "3004094136"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Tamil Nadu",
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [
       "Q7"
     ],
-    "text_chars": 19229
+    "text_chars": 19229,
+    "site_fei": "3004094136",
+    "site_address": "Bangalore - Hosur Highway, 125/126, Sipcot Industrial Complex, Hosur, Tamil Nadu, India 635126",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "indoco-remedies-limited-691594-12162024.html",
@@ -642,7 +954,7 @@
       "3005124189"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Goa",
     "cfr_sections": [
       "211.160",
       "211.113",
@@ -661,7 +973,21 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 18672
+    "text_chars": 18672,
+    "site_fei": "3005124189",
+    "site_address": "L 32 33 - 34 I D C Verna Industrial Road, Vasco Da Gama, Goa, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.160",
+      "211.113",
+      "211.42",
+      "211.192",
+      "211.22"
+    ]
   },
   {
     "file": "bhargava-phytolab-private-limited-691610-12182024.html",
@@ -682,7 +1008,18 @@
       "211.113(b)"
     ],
     "ich_references": [],
-    "text_chars": 18381
+    "text_chars": 18381,
+    "site_fei": "3012809762",
+    "site_address": "E - 1216 Extn Ghatal, Phase \u2013 1, Bhiwadi, Rajasthan, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.100",
+      "211.113"
+    ]
   },
   {
     "file": "akron-formulations-india-private-limited-693938-12172024.html",
@@ -705,7 +1042,19 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 13690
+    "text_chars": 13690,
+    "site_fei": "3017000602",
+    "site_address": "134 - B, IDA - Bolaram, Hyderabad, Telangana 502325",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.160"
+    ]
   },
   {
     "file": "viatris-inc-690897-12192024.html",
@@ -715,8 +1064,8 @@
     "fei_numbers": [
       "3010453141"
     ],
-    "country": "United States",
-    "indian_state": null,
+    "country": "India",
+    "indian_state": "Madhya Pradesh",
     "cfr_sections": [
       "211.22",
       "211.192",
@@ -728,7 +1077,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 18947
+    "text_chars": 18947,
+    "site_fei": "3010453141",
+    "site_address": "Plot No. 11, 12 & 13, Indore SEZ Pharma Zone, Phase-II, Sector-III, Pithampur, Dhar, Madhya Pradesh, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.192"
+    ]
   },
   {
     "file": "micro-orgo-chem-686458-12032024.html",
@@ -743,7 +1103,15 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 19978
+    "text_chars": 19978,
+    "site_fei": "3004513977",
+    "site_address": "57, C-1/B, LIC sector, GIDC, VAPI, 396195, Gujarat",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "unexo-lifesciences-private-limited-688163-11062024.html",
@@ -768,7 +1136,21 @@
       "211.67(a)"
     ],
     "ich_references": [],
-    "text_chars": 22031
+    "text_chars": 22031,
+    "site_fei": "3013514280",
+    "site_address": "B16, Sector 4, Bawana Industrial Area, New Delhi, Delhi, 110039 India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "501(j)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.188",
+      "211.68",
+      "211.67"
+    ]
   },
   {
     "file": "eugia-pharma-specialities-limited-681905-08152024.html",
@@ -797,7 +1179,20 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 19081
+    "text_chars": 19081,
+    "site_fei": "3008461619",
+    "site_address": "Plot No.: 4, 34 to 48, EPIP, TSIIC, IDA-Pashamylaram, Patancheru (Mandal), Sangareddy, Hyderabad, Telangana",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.194",
+      "211.188",
+      "211.113",
+      "211.192"
+    ]
   },
   {
     "file": "velocity-pharma-llc-676434-07172024.html",
@@ -813,7 +1208,15 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 9496
+    "text_chars": 9496,
+    "site_fei": "2000044401",
+    "site_address": "210 Sea Lane, Farmingdale, NY",
+    "place_source": "recipient address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "501(a)(2)(A)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "natco-pharma-limited-672564-04082024.html",
@@ -824,7 +1227,7 @@
       "3004540906"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Telangana",
     "cfr_sections": [
       "211.67",
       "211.192"
@@ -834,7 +1237,18 @@
       "211.192"
     ],
     "ich_references": [],
-    "text_chars": 12901
+    "text_chars": 12901,
+    "site_fei": "3004540906",
+    "site_address": "Kothur Village Rangareddy, Telangana, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.67",
+      "211.192"
+    ]
   },
   {
     "file": "kilitch-healthcare-india-limited-672956-03282024.html",
@@ -845,7 +1259,7 @@
       "3011853060"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Maharashtra",
     "cfr_sections": [
       "211.113",
       "211.194",
@@ -865,7 +1279,23 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 32299
+    "text_chars": 32299,
+    "site_fei": "3011853060",
+    "site_address": "R - 904 905 T T C Industrial Road, Navi Mumbai",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "501(a)(2)(A)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.113",
+      "211.194",
+      "211.42",
+      "211.22",
+      "211.166",
+      "211.84"
+    ]
   },
   {
     "file": "madhu-instruments-private-limited-659694-02012024.html",
@@ -880,7 +1310,14 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 7537
+    "text_chars": 7537,
+    "site_fei": "3007317099",
+    "site_address": "A-260, Okhla Industrial Area, Phase-1, New Delhi",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(A)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "patcos-cosmetics-pvt-ltd-669465-12152023.html",
@@ -903,7 +1340,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 10715
+    "text_chars": 10715,
+    "site_fei": "3009250196",
+    "site_address": "120 Mahavir Industrial Estate, Mahakali Caves Road, Mumbai, Maharashtra 400093, India",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)"
+    ],
+    "violation_sections": [
+      "211.84",
+      "211.22"
+    ]
   },
   {
     "file": "intas-pharmaceuticals-limited-662868-11212023.html",
@@ -928,7 +1376,20 @@
       "211.113"
     ],
     "ich_references": [],
-    "text_chars": 32022
+    "text_chars": 32022,
+    "site_fei": "3003157498",
+    "site_address": "Plot No. 457- 458 & 191/218P, Sarkhej - Bavla Highway, Matoda - Sanand, Ahmedabad",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.192",
+      "211.100",
+      "211.113"
+    ]
   },
   {
     "file": "cipla-limited-660904-11172023.html",
@@ -940,7 +1401,7 @@
       "3004081307"
     ],
     "country": "India",
-    "indian_state": "Maharashtra",
+    "indian_state": "Madhya Pradesh",
     "cfr_sections": [
       "314.81",
       "211.192",
@@ -957,7 +1418,20 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 29540
+    "text_chars": 29540,
+    "site_fei": "3008581988",
+    "site_address": "Plot No. 9 & 10, Pharma Zone Phase II, Sector III, Indore Special Economic Zone, Pithampur, District Dhar, Madhya Pradesh 454775, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "505(k)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.113",
+      "211.22"
+    ]
   },
   {
     "file": "sun-pharmaceutical-industries-ltd-636199-10162023.html",
@@ -968,7 +1442,7 @@
       "3002809586"
     ],
     "country": "India",
-    "indian_state": "Maharashtra",
+    "indian_state": "Gujarat",
     "cfr_sections": [
       "211.113",
       "211.42",
@@ -986,7 +1460,21 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 27969
+    "text_chars": 27969,
+    "site_fei": "3002809586",
+    "site_address": "Halol-Baroda Highway, Dist. Panchmahal, Halol 389350, Gujrat, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.113",
+      "211.42",
+      "211.63",
+      "211.192",
+      "211.67"
+    ]
   },
   {
     "file": "suhan-aerosol-663489-08032023.html",
@@ -1009,7 +1497,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 11128
+    "text_chars": 11128,
+    "site_fei": "3016067439",
+    "site_address": "J/I-8 Radheshyam Industrial Complex, Asangaon (W) Shahapur, Thane, Maharashtra 421601, India",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)"
+    ],
+    "violation_sections": [
+      "211.84",
+      "211.22"
+    ]
   },
   {
     "file": "orchid-lifesciences-663478-08032023.html",
@@ -1020,7 +1519,7 @@
       "3015154915"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Gujarat",
     "cfr_sections": [
       "211.84",
       "211.22",
@@ -1032,7 +1531,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 10855
+    "text_chars": 10855,
+    "site_fei": "3015154915",
+    "site_address": "68-72 Tribhuvan Industrial Estate, Nr. Road No. 11, Kathwada, Ahmedabad, Kathwada, India 382430",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)"
+    ],
+    "violation_sections": [
+      "211.84",
+      "211.22"
+    ]
   },
   {
     "file": "intas-pharmaceuticals-limited-652067-07282023.html",
@@ -1059,7 +1569,21 @@
       "211.165(e)"
     ],
     "ich_references": [],
-    "text_chars": 35732
+    "text_chars": 35732,
+    "site_fei": "3004011473",
+    "site_address": "Plot No. 5 To 14, Pharmez, Near Village Matoda, Sarkhej-Bavla National Highway No. 8-A, Taluka, Sanand, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.194",
+      "211.160",
+      "211.100",
+      "211.165"
+    ]
   },
   {
     "file": "medgel-private-limited-654085-07202023.html",
@@ -1085,7 +1609,19 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 16871
+    "text_chars": 16871,
+    "site_fei": "3010165392",
+    "site_address": "Plot No.: 19-20, Special Economic Zone, Phase-II, Sector-III, Pithampur, Dist. Dhar (M.P.), India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.22",
+      "211.84"
+    ]
   },
   {
     "file": "baxter-healthcare-corporation-654136-07252023.html",
@@ -1095,8 +1631,8 @@
     "fei_numbers": [
       "3004610460"
     ],
-    "country": "United States",
-    "indian_state": null,
+    "country": "India",
+    "indian_state": "Gujarat",
     "cfr_sections": [
       "211.192",
       "211.67",
@@ -1112,7 +1648,20 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 20790
+    "text_chars": 20790,
+    "site_fei": "3004610460",
+    "site_address": "Village Vasana Chacharwadi, Taluka Sanand, Ahmedabad, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.67",
+      "211.100",
+      "211.63"
+    ]
   },
   {
     "file": "centaur-pharmaceuticals-private-ltd-655231-07252023.html",
@@ -1133,7 +1682,18 @@
       "211.22(a)"
     ],
     "ich_references": [],
-    "text_chars": 15268
+    "text_chars": 15268,
+    "site_fei": "3008861619",
+    "site_address": "Plot No.4, International Biotech Park, Phase-II, Hinjewadi, Pune, Maharashtra, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.67",
+      "211.22"
+    ]
   },
   {
     "file": "centaur-pharmaceuticals-private-ltd-651080-06052023.html",
@@ -1144,11 +1704,19 @@
       "3003973520"
     ],
     "country": "India",
-    "indian_state": null,
+    "indian_state": "Maharashtra",
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 13388
+    "text_chars": 13388,
+    "site_fei": "3003973520",
+    "site_address": "Plot No. 75, 76 & 76/1, Chikhloli MIDC, Ambernath-West, Thane \u2013 421501, Maharashtra",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "champaklal-maganlal-homeo-pharmacy-private-limited-652319-04102023.html",
@@ -1169,7 +1737,18 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 9624
+    "text_chars": 9624,
+    "site_fei": "3018725547",
+    "site_address": "18, Shubh Laxmi Estate, Viramgam Road, Sanand, Ahmedabad, Gujarat",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.84"
+    ]
   },
   {
     "file": "centrient-pharmaceuticals-india-private-limited-640196-12072022.html",
@@ -1184,7 +1763,15 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 15545
+    "text_chars": 15545,
+    "site_fei": "3004497364",
+    "site_address": "Bhai Mohan Singh Nagar, Toansa, Dist. SBS Nagar (Nawanshahr), Punjab",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "indiana-chem-port-618173-02022022.html",
@@ -1207,7 +1794,16 @@
     "ich_references": [
       "Q7"
     ],
-    "text_chars": 20377
+    "text_chars": 20377,
+    "site_fei": "3005564386",
+    "site_address": "349 GIDC Industrial Estate, Makarpura, Vadodara, Gujarat, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "510(i)(1)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "aurobindo-pharmaceutical-limited-618091-01122022.html",
@@ -1222,7 +1818,15 @@
     "cfr_sections": [],
     "cfr_citations": [],
     "ich_references": [],
-    "text_chars": 11169
+    "text_chars": 11169,
+    "site_fei": "3004021253",
+    "site_address": "Survey 379, 385, 386, 388 \u2013 396, Borpatla Village, Doultabad, Telangana, 502296 India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
   },
   {
     "file": "biotek-india-613295-05132021.html",
@@ -1249,6 +1853,24 @@
       "211.34"
     ],
     "ich_references": [],
-    "text_chars": 16269
+    "text_chars": 16269,
+    "site_fei": "3015394334",
+    "site_address": "919/2 First Floor, Conmet Cross Road, Makarpura GIDC, Vadodara, Gujarat",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "505(a)",
+      "502(ee)",
+      "505(G)",
+      "505G(a)(1)",
+      "505G",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.165",
+      "211.84",
+      "211.166"
+    ]
   }
 ]
