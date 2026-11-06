@@ -1,0 +1,37 @@
+# atlas run 42211754197 on atlas/run-3, 2026-11-06T11:39:02Z
+
+$ python -m p192.atlas probe
+listing: https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/compliance-actions-and-activities/warning-letters
+  saved 76,683 bytes to data/raw/probe/warning-letters.html (from network)
+  table headers: ['Posted Date', 'Letter Issue Date', 'Company Name', 'Issuing Office', 'Subject', 'Response Letter', 'Closeout Letter', 'Excerpt']
+  rows with letter links: 10
+    2026-10-27 | Pritam International Private Limited | CGMP/Finished Pharmaceuticals/Adulterated | https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/pritam-international-private-limited-738079-10272026
+    2026-10-26 | Natuzem | Unapproved New Drugs/Misbranded | https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/natuzem-737558-10262026
+    2026-08-19 | Next Medical Products Company, LLC | CGMP/QSR/Medical Devices/Adulterated | https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/next-medical-products-company-llc-727918-08192026
+  data-loading hints: 8
+    [datatables] t-and-criminal-investigations/compliance-actions-and-activities/warning-letters/datatables-data?order&amp;page&amp;_format=xlsx" /> <link rel="alternate" type="applicatio
+    [datatables] criminal-investigations/compliance-actions-and-activities/warning-letters/batch/datatables-data?order&amp;page&amp;_format=xlsx" /> <link rel="canonical" href="https://ww
+    [datatables] <div class="view-filters form-group"> <div class="views-exposed-form datatables-exposed-form" data-drupal-selector="views-exposed-form-warning-letter-solr-inde
+    [view_name] iews_dom_id:34a6744d5951622f08647c6d764bc446d7fcef16789270b4831a83300c11a7bf":{"view_name":"warning_letter_solr_index","view_display_id":"warning_letter_solr_block","vie
+    [view_name] iew_dom_id":"34a6744d5951622f08647c6d764bc446d7fcef16789270b4831a83300c11a7bf","view_name":"warning_letter_solr_index","view_path":"\/inspections-compliance-enforcement-
+    [export] "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" title="Data export" href="/inspections-compliance-enforcement-and-criminal-investigations/complian
+    [export] cation/vnd.openxmlformats-officedocument.spreadsheetml.sheet" title="Data batch export" href="/inspections-compliance-enforcement-and-criminal-investigations/complian
+    [export] <div class="feed-icons"> <div class="xlsx-feed views-data-export-feed form-group"><a href="/inspections-compliance-enforcement-and-criminal-inve
+
+$ python -m p192.atlas list
+wrote 10 letters (2 drug CGMP) to data/processed/warning_letters.jsonl
+
+$ python -m p192.atlas fetch --limit 25
+[1/2] Pritam International Private Limited | India | 81.30, 211.22, 211.194, 211.84, 211.100
+[2/2] Guangdong Bangze Medicine Co., Ltd. | China | 211.84, 211.165, 211.22, 211.166, 211.100
+wrote 2 letters to data/processed/warning_letter_facts.jsonl
+
+$ python -m p192.atlas summary
+letters: 2 (India: 1)
+countries: India (1), China (1)
+most-cited CFR sections, all letters (letters citing each): 211.22 (2), 211.84 (2), 211.100 (2), 211.34 (2), 81.30 (1), 211.194 (1), 211.25 (1), 211.160 (1), 211.165 (1), 211.166 (1)
+most-cited CFR sections, India (letters citing each): 81.30 (1), 211.22 (1), 211.194 (1), 211.84 (1), 211.100 (1), 211.25 (1), 211.160 (1), 211.34 (1)
+ICH references (letters citing each): Q10 (1)
+
+$ python -m p192.atlas save-fixtures --count 3
+saved 2 letters to tests/fixtures/fda; review index.json before committing

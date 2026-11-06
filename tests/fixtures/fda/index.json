@@ -1,8 +1,44 @@
 [
   {
+    "file": "pritam-international-private-limited-738079-10272026.html",
+    "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/pritam-international-private-limited-738079-10272026",
+    "fetched_at": "2026-11-06T11:40:03+00:00",
+    "marcs_cms": "738079",
+    "fei_numbers": [
+      "3020826443"
+    ],
+    "country": "India",
+    "indian_state": "Uttarakhand",
+    "cfr_sections": [
+      "81.30",
+      "211.22",
+      "211.194",
+      "211.84",
+      "211.100",
+      "211.25",
+      "211.160",
+      "211.34"
+    ],
+    "cfr_citations": [
+      "81.30(d)",
+      "211.22",
+      "211.194(a)",
+      "211.84(d)(1)",
+      "211.84(d)(2)",
+      "211.100",
+      "211.25(c)",
+      "211.160(b)",
+      "211.34"
+    ],
+    "ich_references": [
+      "Q10"
+    ],
+    "text_chars": 26659
+  },
+  {
     "file": "guangdong-bangze-medicine-co-ltd-734509-10262026.html",
     "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/guangdong-bangze-medicine-co-ltd-734509-10262026",
-    "fetched_at": "2026-11-06T06:26:24+00:00",
+    "fetched_at": "2026-11-06T11:40:33+00:00",
     "marcs_cms": "734509",
     "fei_numbers": [
       "3035364398"
@@ -29,26 +65,5 @@
     ],
     "ich_references": [],
     "text_chars": 10340
-  },
-  {
-    "file": "guangzhou-jiugong-research-and-development-biotechnology-co-ltd-737769-10272026.html",
-    "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/guangzhou-jiugong-research-and-development-biotechnology-co-ltd-737769-10272026",
-    "fetched_at": "2026-11-06T06:26:54+00:00",
-    "marcs_cms": "737769",
-    "fei_numbers": [
-      "3043646847"
-    ],
-    "country": "China",
-    "indian_state": null,
-    "cfr_sections": [
-      "81.30",
-      "211.22"
-    ],
-    "cfr_citations": [
-      "81.30(j)(1)",
-      "211.22"
-    ],
-    "ich_references": [],
-    "text_chars": 10752
   }
 ]
