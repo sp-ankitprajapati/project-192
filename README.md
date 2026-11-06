@@ -31,7 +31,14 @@ uv run python -m p192.atlas list           # listing rows -> data/processed/warn
 uv run python -m p192.atlas fetch --limit 25  # drug CGMP letters -> warning_letter_facts.jsonl
 uv run python -m p192.atlas summary        # most-cited CFR sections, overall and for India
 uv run python -m p192.atlas save-fixtures  # copy 3 cached letters into tests/fixtures/fda/
+uv run python -m p192.atlas precedents --section 211.192 --country India \
+  --refs ROWS.jsonl --pages SAVED_PAGES_DIR --scope "..."  # red pen precedents, offline
 ```
+
+`precedents` reads saved letter pages only, never fda.gov. It writes
+`src/p192/redpen/precedents.jsonl` and its scope, `precedents.meta.json`. The exact command
+and when to rerun it are in `docs/decisions/0003-redpen-precedents.md`; never edit those files
+by hand.
 
 The parsers were built against synthetic fixtures (`tests/fixtures/synthetic/`). Until real FDA
 pages are saved as fixtures and the tests pass on them, treat the numbers as unverified.
@@ -52,3 +59,10 @@ products (RP002), no written conclusion (RP003), training-only CAPA (RP004), no 
 check (RP005), OOS result set aside without an assignable cause (RP006), no CAPA at all (RP007).
 Rule cards live in `src/p192/redpen/rules.py`; summaries are paraphrases, and exact quotes are
 stored only where checked against the source.
+
+Flags that rest on 21 CFR 211.192 (RP001, RP002, RP003, RP006, RP007) also show FDA precedent:
+how many warning letters' findings make the same point, printed with the scope of the letters
+searched, and the newest letter's own sentence with its company, FEI, MARCS-CMS number, date and
+violation number. `--json` gives every matching record. The counts are lower bounds, because
+letters are matched by fixed wording patterns, and each match was checked by hand. RP004 and
+RP005 rest on ICH Q10 and have no precedents yet.
