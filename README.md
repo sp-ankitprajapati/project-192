@@ -38,6 +38,9 @@ uv run python -m p192.atlas save-fixtures  # copy 3 cached letters into tests/fi
 uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
 uv run python -m p192.atlas observations --file FY2025.xlsx --fiscal-year 2025 \
   --section 211.192             # FDA's national Form 483 counts, from a saved file
+uv run python -m p192.atlas citations --country India --since 2021-01-01 \
+  --program-area Drugs          # Form 483 citations per inspection; needs FDA API credentials
+uv run python -m p192.atlas sites --country India --citations data/processed/form483_citations.jsonl
 uv run python -m p192.atlas precedents --section 211.192 --country India \
   --refs ROWS.jsonl --pages SAVED_PAGES_DIR --scope "..."  # red pen precedents, offline
 ```
