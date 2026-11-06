@@ -1,0 +1,21 @@
+{
+  "scope": "Form 483 citations from FDA's Data Dashboard, Drugs program area, inspections in India ending 2021-09-17 to 2026-08-14, retrieved 2026-11-06",
+  "source": "FDA Data Dashboard API, inspections_citations",
+  "documentation": "https://datadashboard.fda.gov/oii/api/index.htm",
+  "filters": {
+    "CountryName": [
+      "India"
+    ],
+    "InspectionEndDateFrom": [
+      "2021-01-01"
+    ]
+  },
+  "program_area": "Drugs",
+  "retrieved_at": "2026-11-06T11:51:14+00:00",
+  "fda_total": 1429,
+  "citations": 657,
+  "inspections": 154,
+  "plants": 143,
+  "caveat": "Not all inspections and their associated citations are included in the database.",
+  "caveat_source": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-references/inspection-citation"
+}
