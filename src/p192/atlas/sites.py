@@ -11,10 +11,11 @@ from __future__ import annotations
 import urllib.parse
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from typing import Any
 
-from p192.atlas.letters import LetterFacts, LetterRef
+from p192.atlas.dashboard import Citation
+from p192.atlas.letters import INDIAN_STATES, STATE_ALIASES, LetterFacts, LetterRef
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,16 @@ class SiteLetter:
 
 
 @dataclass(frozen=True)
+class Form483Inspection:
+    """One inspection with a Form 483, from FDA's Data Dashboard."""
+
+    inspection_id: str
+    end_date: str | None
+    references: tuple[str, ...]  # what FDA cited, as given, e.g. "21 CFR 211.192"
+    program_areas: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class SiteProfile:
     key: str
     fei_numbers: tuple[str, ...]
@@ -38,12 +49,26 @@ class SiteProfile:
     letters: tuple[SiteLetter, ...]  # newest first
     cfr_section_counts: dict[str, int]  # violation-heading section -> letters, most first
     act_section_counts: dict[str, int]
+    form483_inspections: tuple[Form483Inspection, ...] = ()  # newest first
+    # 21 CFR section -> inspections whose 483 cites it, most first
+    form483_section_counts: dict[str, int] = field(default_factory=dict)
 
     @property
     def last_letter_date(self) -> str:
         if not self.letters:
             return ""
         return self.letters[0].letter_issue_date or ""
+
+    @property
+    def last_inspection_date(self) -> str:
+        if not self.form483_inspections:
+            return ""
+        return self.form483_inspections[0].end_date or ""
+
+    @property
+    def last_activity(self) -> str:
+        """The newer of the last warning letter and the last inspection with a 483."""
+        return max(self.last_letter_date, self.last_inspection_date)
 
 
 def ref_from_row(row: dict[str, Any]) -> LetterRef:
@@ -64,9 +89,15 @@ def _company_from_url(url: str) -> str:
 
 
 def build_site_profiles(
-    refs: Iterable[LetterRef], facts: Iterable[LetterFacts]
+    refs: Iterable[LetterRef],
+    facts: Iterable[LetterFacts],
+    citations: Iterable[Citation] = (),
 ) -> list[SiteProfile]:
-    """Group letters by site; newest letter first within a site, newest site first overall."""
+    """Group letters, and Form 483 citations when given, by site (FEI).
+
+    Newest letter and inspection first within a site, most recent activity first overall. A plant
+    with 483 citations but no warning letter gets a profile of its own.
+    """
     ref_by_url = {ref.url: ref for ref in refs}
     groups: dict[str, list[tuple[LetterRef | None, LetterFacts]]] = {}
     for fact in facts:
@@ -104,8 +135,80 @@ def build_site_profiles(
                 act_section_counts=_counts(letter.act_sections for letter in letters),
             )
         )
-    profiles.sort(key=lambda p: p.last_letter_date, reverse=True)
+    profiles = _with_form483(profiles, citations)
+    profiles.sort(key=lambda p: p.last_activity, reverse=True)
     return profiles
+
+
+def _with_form483(profiles: list[SiteProfile], citations: Iterable[Citation]) -> list[SiteProfile]:
+    by_fei: dict[str, list[Citation]] = {}
+    for citation in citations:
+        by_fei.setdefault(citation.fei, []).append(citation)
+    if not by_fei:
+        return profiles
+    result, matched = [], set()
+    for profile in profiles:
+        own = [c for fei in profile.fei_numbers for c in by_fei.get(fei, [])]
+        matched.update(fei for fei in profile.fei_numbers if fei in by_fei)
+        inspections, counts = _inspections(own)
+        result.append(
+            replace(profile, form483_inspections=inspections, form483_section_counts=counts)
+        )
+    for fei, own in by_fei.items():
+        if fei in matched:
+            continue
+        inspections, counts = _inspections(own)
+        newest = max(own, key=lambda c: c.inspection_end_date or "")
+        result.append(
+            SiteProfile(
+                key=f"FEI {fei}",
+                fei_numbers=(fei,),
+                companies=_unique(
+                    c.firm
+                    for c in sorted(own, key=lambda c: c.inspection_end_date or "", reverse=True)
+                    if c.firm
+                ),
+                country=newest.country,
+                indian_state=_state(newest) if newest.country == "India" else None,
+                letters=(),
+                cfr_section_counts={},
+                act_section_counts={},
+                form483_inspections=inspections,
+                form483_section_counts=counts,
+            )
+        )
+    return result
+
+
+def _inspections(citations: list[Citation]) -> tuple[tuple[Form483Inspection, ...], dict[str, int]]:
+    grouped: dict[str, list[Citation]] = {}
+    for citation in citations:
+        grouped.setdefault(citation.inspection_id, []).append(citation)
+    inspections = sorted(
+        (
+            Form483Inspection(
+                inspection_id=inspection_id,
+                end_date=own[0].inspection_end_date,
+                references=_unique(c.reference for c in own if c.reference),
+                program_areas=_unique(c.program_area for c in own if c.program_area),
+            )
+            for inspection_id, own in grouped.items()
+        ),
+        key=lambda i: (i.end_date or "", i.inspection_id),
+        reverse=True,
+    )
+    sections = Counter(
+        section for own in grouped.values() for section in {c.section for c in own if c.section}
+    )
+    return tuple(inspections), dict(sections.most_common())
+
+
+def _state(citation: Citation) -> str | None:
+    """An Indian state name as FDA gives it, normalised to our names; codes are not guessed."""
+    state = citation.state or ""
+    if state in INDIAN_STATES:
+        return state
+    return STATE_ALIASES.get(state)
 
 
 def _counts(per_letter: Iterable[tuple[str, ...]]) -> dict[str, int]:

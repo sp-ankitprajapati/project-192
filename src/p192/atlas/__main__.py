@@ -6,6 +6,7 @@ uv run python -m p192.atlas list --search India  # listing rows -> data/processe
 uv run python -m p192.atlas fetch          # drug CGMP letter pages -> facts per letter
 uv run python -m p192.atlas summary        # rules cited in violations, overall and India
 uv run python -m p192.atlas sites --country India  # one profile per facility (FEI)
+uv run python -m p192.atlas citations --country India --since 2021-01-01  # 483s, needs a key
 uv run python -m p192.atlas save-fixtures  # copy a few cached letters into tests
 uv run python -m p192.atlas precedents --section 211.192 --country India --pages DIR --scope TEXT
                                            # red pen precedents from saved pages, offline
@@ -23,6 +24,15 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
+from p192.atlas.dashboard import (
+    CITATIONS_URL,
+    KEY_ENV,
+    USER_ENV,
+    Citation,
+    DashboardError,
+    credentials_from_env,
+    fetch_citations,
+)
 from p192.atlas.letters import (
     FDA_BASE,
     LISTING_URL,
@@ -56,6 +66,7 @@ from p192.common.xlsx import XlsxError, read_xlsx
 REFS_PATH = Path("data/processed/warning_letters.jsonl")
 FACTS_PATH = Path("data/processed/warning_letter_facts.jsonl")
 SITES_PATH = Path("data/processed/sites.jsonl")
+CITATIONS_PATH = Path("data/processed/form483_citations.jsonl")
 PRECEDENTS_PATH = Path("src/p192/redpen/precedents.jsonl")
 PROBE_DIR = Path("data/raw/probe")
 FIXTURE_DIR = Path("tests/fixtures/fda")
@@ -204,22 +215,84 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
 def cmd_sites(args: argparse.Namespace, client: PoliteClient) -> int:
     refs = [ref_from_row(row) for row in _rows(args.refs, "list")]
     facts = [facts_from_row(row) for row in _rows(args.facts, "fetch")]
-    profiles = build_site_profiles(refs, facts)
+    citations = (
+        [Citation(**row) for row in _rows(args.citations, "citations")] if args.citations else []
+    )
+    profiles = build_site_profiles(refs, facts, citations)
     if args.country:
         profiles = [p for p in profiles if p.country == args.country]
     written = write_jsonl(Path(args.out), profiles)
     letters = sum(len(p.letters) for p in profiles)
+    inspections = sum(len(p.form483_inspections) for p in profiles)
     scope = f" in {args.country}" if args.country else ""
-    print(f"{written} sites{scope}, {letters} letters; profiles in {args.out}")
+    with_483 = f", {inspections} inspections with a Form 483" if citations else ""
+    print(f"{written} sites{scope}, {letters} letters{with_483}; profiles in {args.out}")
     for p in profiles:
         place = p.indian_state or p.country or "country unknown"
-        cfr = ", ".join(list(p.cfr_section_counts)[:5])
-        act = ", ".join(list(p.act_section_counts)[:2])
-        cites = "; ".join(x for x in (cfr and f"21 CFR {cfr}", act and f"FD&C Act {act}") if x)
-        noun = "letter" if len(p.letters) == 1 else "letters"
-        print(f"  {p.last_letter_date} | {p.companies[0][:42]} | {place} | {p.key}")
-        print(f"      {len(p.letters)} {noun}; violations cite {cites or 'nothing recognised'}")
+        print(f"  {p.last_activity} | {p.companies[0][:42]} | {place} | {p.key}")
+        if p.letters:
+            cfr = ", ".join(list(p.cfr_section_counts)[:5])
+            act = ", ".join(list(p.act_section_counts)[:2])
+            cites = "; ".join(x for x in (cfr and f"21 CFR {cfr}", act and f"FD&C Act {act}") if x)
+            noun = "letter" if len(p.letters) == 1 else "letters"
+            print(f"      {len(p.letters)} {noun}; violations cite {cites or 'nothing recognised'}")
+        if p.form483_inspections:
+            top = ", ".join(f"{s} ({n})" for s, n in list(p.form483_section_counts.items())[:5])
+            noun = "inspection" if len(p.form483_inspections) == 1 else "inspections"
+            print(
+                f"      {len(p.form483_inspections)} {noun} with a 483, latest "
+                f"{p.last_inspection_date}; 21 CFR cited: {top or 'none recognised'}"
+            )
     return 0 if written else 1
+
+
+def cmd_citations(args: argparse.Namespace, client: PoliteClient) -> int:
+    """Form 483 citations from FDA's Data Dashboard API; needs the owner's credentials."""
+    credentials = credentials_from_env()
+    if credentials is None:
+        print(
+            f"FDA Data Dashboard credentials are not set: put the registered email in {USER_ENV} "
+            f"and the key in {KEY_ENV} (docs/status.md, open items)",
+            file=sys.stderr,
+        )
+        return 4
+    filters: dict[str, list[Any]] = {}
+    if args.country:
+        filters["CountryName"] = [args.country]
+    if args.fei:
+        filters["FEINumber"] = [int(fei) for fei in args.fei]
+    if args.since:
+        filters["InspectionEndDateFrom"] = [args.since]
+    if args.until:
+        filters["InspectionEndDateTo"] = [args.until]
+    if not filters:
+        print("give at least one of --country, --fei, --since, --until", file=sys.stderr)
+        return 1
+    try:
+        citations, total = fetch_citations(client, credentials, filters, url=args.api_url)
+    except DashboardError as err:
+        # run logs are committed, so never echo the registered email or key, even from FDA
+        message = str(err).replace(credentials.key, "<key>").replace(credentials.user, "<user>")
+        print(f"FDA's Data Dashboard refused the request: {message}", file=sys.stderr)
+        return 1
+    print(f"FDA reports {total if total is not None else 'no total for'} matching citations")
+    if args.program_area:
+        wanted = args.program_area.lower()
+        citations = [c for c in citations if (c.program_area or "").lower() == wanted]
+        print(f"kept {len(citations)} in program area {args.program_area!r}")
+    written = write_jsonl(Path(args.out), citations)
+    dates = sorted(d for c in citations if (d := c.inspection_end_date))
+    span = f", inspections ending {dates[0]} to {dates[-1]}" if dates else ""
+    inspections = len({c.inspection_id for c in citations})
+    plants = len({c.fei for c in citations})
+    print(f"wrote {written} citations from {inspections} inspections at {plants} plants{span}")
+    by_inspection: dict[str, set[str]] = {}
+    for c in citations:
+        if c.section:
+            by_inspection.setdefault(c.inspection_id, set()).add(c.section)
+    sections = Counter(section for own in by_inspection.values() for section in own)
+    print("21 CFR sections cited (inspections citing each): " + _top(sections, args.top))
+    return 0
 
 
 def cmd_precedents(args: argparse.Namespace, client: PoliteClient) -> int:
@@ -378,6 +451,7 @@ def build_parser() -> argparse.ArgumentParser:
     sites.add_argument("--refs", default=str(REFS_PATH))
     sites.add_argument("--facts", default=str(FACTS_PATH))
     sites.add_argument("--country", help="only sites in this country, e.g. India")
+    sites.add_argument("--citations", help="Form 483 citations from `citations` (JSON Lines)")
     sites.add_argument("--out", default=str(SITES_PATH))
     sites.set_defaults(handler=cmd_sites)
 
@@ -395,6 +469,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     precedents.add_argument("--out", default=str(PRECEDENTS_PATH))
     precedents.set_defaults(handler=cmd_precedents)
+
+    citations = sub.add_parser(
+        "citations", help="Form 483 citations from FDA's Data Dashboard API (needs credentials)"
+    )
+    citations.add_argument("--country", help="FDA's CountryName, e.g. India")
+    citations.add_argument("--fei", nargs="+", help="only these FEI numbers")
+    citations.add_argument("--since", help="inspections ending on or after, YYYY-MM-DD")
+    citations.add_argument("--until", help="inspections ending on or before, YYYY-MM-DD")
+    citations.add_argument("--program-area", help="keep only this ProgramArea, e.g. Drugs")
+    citations.add_argument("--top", type=int, default=10)
+    citations.add_argument("--api-url", default=CITATIONS_URL, help=argparse.SUPPRESS)
+    citations.add_argument("--out", default=str(CITATIONS_PATH))
+    citations.set_defaults(handler=cmd_citations)
 
     observations = sub.add_parser(
         "observations", help="summarise a saved FDA Inspection Observations file (no network)"
