@@ -63,6 +63,8 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
 - Download FDA data from the Codespace or with the `atlas-run` GitHub Actions workflow: push a
   branch named `atlas/run-<n>`, with `.github/atlas-run-commands.txt` listing the atlas commands
   to run; the run log, fixtures and derived tables are committed back to that branch.
+  The `atlas-weekly` workflow keeps the India atlas current on the `atlas-data` branch; read it
+  with `git show origin/atlas-data:india/sites.jsonl` (decision 0006).
   Claude's cloud sessions on claude.ai cannot reach fda.gov (blocked by their network policy), so
   code written there is tested offline (fake local server, fixtures) and run for real elsewhere.
 - Small, typed functions. Plain dataclasses over frameworks.

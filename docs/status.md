@@ -32,18 +32,18 @@ Update it when a piece of work lands.
 - **Form 483 citations client** (decision 0005). `atlas citations` reads FDA's Data Dashboard
   API with the owner's credentials (repository secrets), and `sites --citations` adds each plant's
   483 inspections to its profile, including plants with no warning letter. Tested offline only.
+- **Atlas data home** (decision 0006). The `atlas-data` branch holds the India tables, the
+  letter pages and run logs; `atlas-weekly` refreshes it every Wednesday and downloads only new
+  letters. Seeded from atlas run 42180018472.
 - **FDA downloads** run on GitHub Actions (`atlas-run`; decision 0002), because cloud Claude
   sessions on claude.ai cannot reach fda.gov.
 
 ## Next, in order
 
 1. **First real Form 483 citations run**, as soon as the owner's API credentials are in the
-   repository secrets (see below). Decision 0005 gives the exact commands and the four things to
-   verify on the first reply.
-2. **A home for derived tables** that later sessions can read without re-downloading, for
-   example a data branch that a scheduled `atlas-run` on main updates. Decide first and record
-   it in `docs/decisions/`.
-3. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
+   repository secrets (see below): run `atlas-weekly` by hand, then check the four things
+   decision 0005 lists against the first real reply.
+2. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
 
 ## Open items for the repository owner
 

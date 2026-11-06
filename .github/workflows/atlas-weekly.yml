@@ -1,0 +1,82 @@
+name: atlas-weekly
+
+# Every week, check FDA's warning-letter listing for new letters about Indian sites, download only
+# the new ones, rebuild the India tables, and publish them to the `atlas-data` branch (decision
+# 0006). Pages already saved on that branch go back into the cache first, so a letter is never
+# downloaded twice, even after GitHub drops its own cache (caches unused for 7 days are removed).
+on:
+  schedule:
+    - cron: "17 4 * * 3" # Wednesdays 04:17 UTC, 09:47 in India
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: atlas-weekly
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    # FDA's robots.txt asks for 30 seconds between requests: about 2 requests a minute
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+
+      - uses: actions/cache@v4
+        with:
+          path: data/raw/http_cache
+          key: fda-http-cache-weekly-${{ github.run_id }}
+          restore-keys: fda-http-cache-
+
+      - name: Check out the data branch
+        run: |
+          git fetch --depth=1 origin atlas-data
+          git worktree add "$RUNNER_TEMP/atlas-data" FETCH_HEAD
+
+      - name: Refresh the India atlas
+        env:
+          # for `citations` (decision 0005); without them that step stops with exit code 4
+          FDA_DASHBOARD_USER: ${{ secrets.FDA_DASHBOARD_USER }}
+          FDA_DASHBOARD_KEY: ${{ secrets.FDA_DASHBOARD_KEY }}
+        run: |
+          set -o pipefail
+          DATA="$RUNNER_TEMP/atlas-data"
+          mkdir -p "$DATA/india/letters" "$DATA/runs"
+          log="$DATA/runs/$(date -u +%F)-${GITHUB_RUN_ID}.txt"
+          atlas() {
+            echo
+            echo "\$ python -m p192.atlas $*"
+            uv run python -m p192.atlas "$@" 2>&1 || echo "(exit code $?)"
+          }
+          {
+            echo "# atlas-weekly ${GITHUB_RUN_ID}, $(date -u +%FT%TZ)"
+            atlas seed-cache --pages "$DATA/india/letters"
+            atlas list --search India --refresh
+            atlas fetch --limit 500
+            atlas save-fixtures --count 500 --fixture-dir "$DATA/india/letters"
+            atlas summary
+            atlas citations --country India --since 2021-01-01 --program-area Drugs --refresh
+            citations=()
+            if [ -f data/processed/form483_citations.jsonl ]; then
+              citations=(--citations data/processed/form483_citations.jsonl)
+            fi
+            atlas sites --country India "${citations[@]}"
+          } | tee "$log"
+          cp data/processed/*.jsonl "$DATA/india/"
+
+      - name: Publish to the data branch
+        run: |
+          cd "$RUNNER_TEMP/atlas-data"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -q -m "atlas-weekly ${GITHUB_RUN_ID}: India tables, letter pages and run log"
+            git push origin HEAD:atlas-data
+          fi
