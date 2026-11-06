@@ -13,6 +13,7 @@ Date: 2026-11-06. Status: accepted.
   minute. Every download is cached. GitHub lets a run reuse caches from its own branch and from
   main, so a cache built by a run on main serves every later branch.
 - The first bot-protection page ends the run (exit code 3). We do not retry or work around it.
+  Runs make no extra diagnostic requests; the atlas's own messages are the check.
 - Warning-letter rows come from the listing page's own JSON endpoint, which the page describes
   in its settings, not from guessed URLs.
 

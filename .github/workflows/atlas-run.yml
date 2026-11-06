@@ -35,37 +35,6 @@ jobs:
           key: fda-http-cache-${{ github.run_id }}
           restore-keys: fda-http-cache-
 
-      # Status codes FDA returns to honest clients: Python's own default user agent (what the
-      # atlas sends) and curl's default. Never disguise the client as a browser.
-      - name: Network check
-        run: |
-          mkdir -p docs/runs
-          BASE="https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations"
-          LISTING="$BASE/compliance-actions-and-activities/warning-letters"
-          pycheck() {
-            uv run python - "$1" <<'PY'
-          import sys, urllib.error, urllib.request
-          url = sys.argv[1]
-          try:
-              with urllib.request.urlopen(url, timeout=30) as resp:
-                  print(f"{resp.status} {len(resp.read())}B final={resp.geturl()}")
-          except urllib.error.HTTPError as err:
-              print(f"HTTP {err.code} final={err.filename}")
-          except Exception as err:
-              print(f"error: {err}")
-          PY
-          }
-          # one request every 5 seconds, like the atlas itself
-          {
-            echo "# network check ${GITHUB_RUN_ID}, $(date -u +%FT%TZ)"
-            echo "robots.txt, Python default UA: $(pycheck https://www.fda.gov/robots.txt)"
-            sleep 5
-            echo "listing, Python default UA: $(pycheck "$LISTING")"
-            sleep 5
-            echo "listing, curl default UA: $(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$LISTING")"
-            sleep 5
-          } | tee "docs/runs/atlas-run-${GITHUB_RUN_ID}-network.txt"
-
       - name: Run the atlas commands
         run: |
           set -f  # URLs in the commands file contain [ ] and ?, which must not be globbed

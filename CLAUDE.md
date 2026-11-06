@@ -103,7 +103,8 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
 - fda.gov sits behind Akamai bot protection. On 2026-11-06, from GitHub Actions runners, a
   custom research user agent got a 302 to `/apology_objects/abuse-detection-apology.html`
   (even for robots.txt), while Python's and curl's default user agents got normal pages.
-  Run logs on branches `atlas/run-2` and `atlas/run-3` (`docs/runs/`).
+  Logs: `docs/runs/atlas-run-42173676375-network.txt` (blocked) and
+  `docs/runs/atlas-run-42174273491-network.txt` (library default served).
 - FDA's robots.txt gives every crawler not named in it `Crawl-Delay: 30` (seconds) and
   disallows paths such as `/node/` and `/search/`; the warning-letter pages and
   `/datatables/views/ajax` are allowed. Copy saved 2026-11-06: `tests/fixtures/fda/robots.txt`.
@@ -123,11 +124,12 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   (Canonsburg, PA) and Baxter (Deerfield, IL) concern plants in Pithampur and Ahmedabad, and
   Sun Pharma's letter goes to Mumbai about its Halol plant. The plant's address is in the
   sentence "...inspected your drug manufacturing facility, <name>, FEI <n>, at <address>,
-  from <dates>". Checked on 55 letters, 2021-2026 (branch `atlas/run-5`).
+  from <dates>". Checked on 55 letters, 2021-2026 (`docs/runs/atlas-run-42180018472.txt`).
   Example: `tests/fixtures/fda/viatris-inc-690897-12192024.html`
 - Each numbered violation ends with its rule in parentheses, "(21 CFR 211.192)". 21 CFR 211.34
-  appears in nearly every CGMP letter only as advice to hire "a consultant qualified as set
-  forth in 21 CFR 211.34", so counting every mention inflates it. Letters to API makers cite
-  FD&C Act section 501(a)(2)(B) and ICH Q7, usually with no Part 211 section at all.
+  appears in many CGMP letters (23 of the 55 India letters) only as advice to hire "a
+  consultant qualified as set forth in 21 CFR 211.34", so counting every mention inflates it.
+  Letters to API makers cite FD&C Act section 501(a)(2)(B), often with ICH Q7, and usually no
+  Part 211 section at all.
   Examples: `tests/fixtures/fda/sun-pharmaceutical-industries-ltd-636199-10162023.html`,
   `tests/fixtures/fda/hikal-limited-709370-08202025.html`
