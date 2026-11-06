@@ -77,15 +77,17 @@ def test_pages_through_results_with_credentials_in_headers(site, make_client):
         [_row(8001, 3000000002, 2028, "21 CFR 211.192", "2024-01-09")]))  # fmt: skip
     client, _ = make_client()
 
-    found, total = fetch_citations(
+    pull = fetch_citations(
         client,
         CREDENTIALS,
         {"CountryName": ["India"]},
         rows=2,
         url=site.base_url + "/v1/inspections_citations",
     )
+    found, total = pull.citations, pull.total
 
     assert total == 3
+    assert pull.fetched_at  # when FDA answered
     assert [(c.inspection_id, c.fei, c.section) for c in found] == [
         ("9001", "3000000001", "211.192"),
         ("9001", "3000000001", "211.22"),
@@ -114,7 +116,8 @@ def test_no_results_is_an_empty_list(site, make_client):
     client, _ = make_client()
     url = site.base_url + "/v1/inspections_citations"
 
-    assert fetch_citations(client, CREDENTIALS, {"FEINumber": [1]}, url=url) == ([], 0)
+    pull = fetch_citations(client, CREDENTIALS, {"FEINumber": [1]}, url=url)
+    assert (pull.citations, pull.total) == ([], 0)
 
 
 def test_command_without_credentials_says_what_to_set(make_client, monkeypatch, capsys):
@@ -152,6 +155,18 @@ def test_command_writes_citations_and_counts_inspections(
     assert "wrote 2 citations from 2 inspections at 1 plants" in printed
     assert "211.192 (2)" in printed
     assert CREDENTIALS.key not in printed
+    meta = json.loads(out.with_suffix(".meta.json").read_text())
+    assert meta["scope"].startswith(
+        "Form 483 citations from FDA's Data Dashboard, Drugs program area, inspections in India "
+        "ending 2023-05-02 to 2025-03-14, retrieved "
+    )
+    assert (meta["fda_total"], meta["citations"], meta["inspections"], meta["plants"]) == (
+        3,
+        2,
+        2,
+        1,
+    )
+    assert meta["caveat"].startswith("Not all inspections")
 
 
 def test_command_hides_credentials_that_fda_echoes_back(site, make_client, monkeypatch, capsys):

@@ -71,7 +71,13 @@ fixed checklist with no AI model: the same report always gives the same flags.
 ```bash
 uv run python -m p192.redpen tests/fixtures/synthetic/investigations/weak_human_error.md
 uv run python -m p192.redpen report.md --json
+uv run python -m p192.redpen report.md --fei 3008461619 --atlas ../atlas-data/india
 ```
+
+With `--fei`, red pen also says what FDA has already cited at that plant: its Form 483
+inspections and warning letters from the atlas files in `--atlas`, and under each flag whether
+FDA cited the same observation there (`docs/decisions/0007-redpen-plant-history.md`). The report
+stays de-identified; the FEI is FDA's public facility number.
 
 v0 checks: human error without other causes ruled out (RP001), no look at other batches or
 products (RP002), no written conclusion (RP003), training-only CAPA (RP004), no effectiveness

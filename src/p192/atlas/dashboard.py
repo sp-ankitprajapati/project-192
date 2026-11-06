@@ -22,6 +22,7 @@ from typing import Any
 from p192.atlas.cfr import find_cfr_citations
 from p192.common.http import PoliteClient, Response
 
+API_DOCS = "https://datadashboard.fda.gov/oii/api/index.htm"
 API_BASE = "https://api-datadashboard.fda.gov/v1"
 CITATIONS_URL = f"{API_BASE}/inspections_citations"
 USER_ENV = "FDA_DASHBOARD_USER"
@@ -84,6 +85,13 @@ class Citation:
     section: str | None  # "211.192" when the reference is a 21 CFR section
     short_description: str
     long_description: str
+
+
+@dataclass(frozen=True)
+class CitationPull:
+    citations: list[Citation]
+    total: int | None  # FDA's count of matching rows, from the first page
+    fetched_at: str | None  # when FDA answered: the oldest page's time (cached pages keep theirs)
 
 
 def credentials_from_env(env: Mapping[str, str] = os.environ) -> Credentials | None:
@@ -165,10 +173,11 @@ def fetch_citations(
     max_pages: int = 50,
     url: str = CITATIONS_URL,
     refresh: bool = False,
-) -> tuple[list[Citation], int | None]:
-    """Every citation matching `filters`, page by page; and FDA's total, to check against."""
+) -> CitationPull:
+    """Every citation matching `filters`, page by page, with FDA's total to check against."""
     found: list[Citation] = []
     total = None
+    times: list[str] = []
     for page in range(max_pages):
         body = citations_request(filters, start=1 + page * rows, rows=rows, with_total=page == 0)
         response = client.post_json(
@@ -176,10 +185,11 @@ def fetch_citations(
         )
         citations, count = parse_citations(json.loads(response.text()))
         total = count if page == 0 else total
+        times.append(response.fetched_at)
         found.extend(citations)
         if len(citations) < rows or (total is not None and len(found) >= total):
             break
-    return found, total
+    return CitationPull(found, total, min(times) if times else None)
 
 
 def _text(value: object) -> str | None:
