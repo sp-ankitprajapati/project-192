@@ -1,6 +1,6 @@
 import pytest
 
-from p192.common.http import USER_AGENT, FetchError, RobotsDisallowedError, _retry_delay
+from p192.common.http import BlockedError, FetchError, RobotsDisallowedError, _retry_delay
 
 
 def test_fetches_once_then_serves_from_cache(site, make_client):
@@ -28,13 +28,45 @@ def test_cache_survives_a_new_client(site, make_client):
     assert site.hits["/page"] == 1
 
 
-def test_sends_only_the_generic_user_agent(site, make_client):
+def test_default_user_agent_is_the_honest_library_default(site, make_client):
     site.respond("/page", "x")
     client, _ = make_client()
     client.get(site.base_url + "/page")
 
     assert site.user_agents
-    assert set(site.user_agents) == {USER_AGENT}
+    assert all(ua.startswith("Python-urllib/") for ua in site.user_agents)
+    assert client.agent_name.startswith("Python-urllib/")
+
+
+def test_custom_user_agent_is_sent_and_used_for_robots(site, make_client):
+    site.respond("/robots.txt", "User-agent: tester\nDisallow: /\n", content_type="text/plain")
+    site.respond("/page", "x")
+    client, _ = make_client(user_agent="tester/1.0")
+
+    with pytest.raises(RobotsDisallowedError):
+        client.get(site.base_url + "/page")
+    assert site.user_agents == ["tester/1.0"]
+
+
+def test_block_page_redirect_stops_without_retrying(site, make_client):
+    site.respond("/page", status=302, headers={"Location": "/apology_objects/abuse.html"})
+    client, sleeps = make_client()
+
+    with pytest.raises(BlockedError):
+        client.get(site.base_url + "/page")
+
+    assert site.hits["/page"] == 1
+    assert sleeps == []
+    assert client.cached(site.base_url + "/page") is None
+
+
+def test_block_page_served_with_200_also_stops(site, make_client):
+    site.respond("/page", status=302, headers={"Location": "/apology_objects/sorry.html"})
+    site.respond("/apology_objects/sorry.html", "<title>FDA Apology</title>")
+    client, _ = make_client()
+
+    with pytest.raises(BlockedError):
+        client.get(site.base_url + "/page")
 
 
 def test_respects_robots_disallow(site, make_client):

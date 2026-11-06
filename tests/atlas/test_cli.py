@@ -78,6 +78,15 @@ def test_missing_input_fails_with_a_message_not_a_traceback(make_client, tmp_pat
     assert "run `fetch` first" in capsys.readouterr().err
 
 
+def test_bot_protection_stops_the_run_with_exit_code_3(site, make_client, tmp_path, capsys):
+    site.respond("/warning-letters", status=302, headers={"Location": "/apology_objects/x.html"})
+    client, _ = make_client()
+
+    args = ["probe", "--listing-url", site.base_url + "/warning-letters"]
+    assert main([*args, "--probe-dir", str(tmp_path)], client) == 3
+    assert "not retrying" in capsys.readouterr().err
+
+
 def test_robots_block_stops_with_exit_code_2(site, make_client, tmp_path):
     site.respond("/robots.txt", "User-agent: *\nDisallow: /\n", content_type="text/plain")
     client, _ = make_client()

@@ -1,7 +1,8 @@
 """Polite HTTP fetching with an on-disk cache.
 
-Project rules (CLAUDE.md): generic user agent, respect robots.txt, pause between
-requests, and never fetch the same URL twice. Standard library only.
+Project rules (CLAUDE.md): an honest, generic user agent, respect robots.txt, pause between
+requests, never fetch the same URL twice, and stop at the first bot-detection page instead of
+retrying. Standard library only.
 """
 
 from __future__ import annotations
@@ -20,10 +21,14 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-USER_AGENT = "p192-research/0.1 (public regulatory data)"
+# None sends the HTTP library's own default ("Python-urllib/3.x"): honest about what we are and
+# generic. fda.gov's bot protection redirected a custom research name to a block page (2026-11-06).
+USER_AGENT: str | None = None
 DEFAULT_CACHE_DIR = Path("data/raw/http_cache")
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 MAX_RETRY_DELAY_S = 120.0
+# URL fragments of block pages; landing on one ends the run (fda.gov uses Akamai "apology" pages).
+BLOCK_PAGE_MARKERS = ("/apology_objects/",)
 
 
 class RobotsDisallowedError(Exception):
@@ -39,6 +44,14 @@ class FetchError(Exception):
         self.url = url
         self.status = status
         self.reason = reason
+
+
+class BlockedError(FetchError):
+    """The site's bot protection sent us to a block page. Stop; do not retry or work around it."""
+
+
+def _block_page(final_url: str) -> bool:
+    return any(marker in final_url for marker in BLOCK_PAGE_MARKERS)
 
 
 @dataclass(frozen=True)
@@ -72,7 +85,7 @@ class PoliteClient:
     min_interval_s: float = 2.0
     timeout_s: float = 30.0
     max_retries: int = 3
-    user_agent: str = USER_AGENT
+    user_agent: str | None = USER_AGENT
     opener: urllib.request.OpenerDirector | None = None
     sleep: Callable[[float], None] = time.sleep
     clock: Callable[[], float] = time.monotonic
@@ -87,6 +100,14 @@ class PoliteClient:
         self.cache_dir = Path(self.cache_dir)
         if self.opener is None:
             self.opener = urllib.request.build_opener()
+
+    @property
+    def agent_name(self) -> str:
+        """The user agent actually sent, which is also the name robots.txt rules are matched on."""
+        if self.user_agent:
+            return self.user_agent
+        defaults = {name.lower(): value for name, value in self.opener.addheaders}
+        return defaults.get("user-agent", "Python-urllib")
 
     def get(self, url: str) -> Response:
         """Return `url`'s body, from the cache when we have fetched it before."""
@@ -126,7 +147,7 @@ class PoliteClient:
         if parser is None:
             parser = self._load_robots(origin)
             self._robots[origin] = parser
-        if not parser.can_fetch(self.user_agent, url):
+        if not parser.can_fetch(self.agent_name, url):
             raise RobotsDisallowedError(f"robots.txt disallows {url}")
 
     def _load_robots(self, origin: str) -> urllib.robotparser.RobotFileParser:
@@ -135,7 +156,7 @@ class PoliteClient:
         status, _, body = self._fetch(robots_url)
         if status == 200:
             parser.parse(body.decode("utf-8", errors="replace").splitlines())
-            delay = parser.crawl_delay(self.user_agent)
+            delay = parser.crawl_delay(self.agent_name)
             if delay:
                 self._crawl_delay[origin] = float(delay)
         elif status in (401, 403):
@@ -150,12 +171,18 @@ class PoliteClient:
         attempt = 0
         while True:
             self._wait_turn(url)
-            request = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
+            headers = {"User-Agent": self.user_agent} if self.user_agent else {}
+            request = urllib.request.Request(url, headers=headers)
             self.network_requests += 1
             try:
                 with self.opener.open(request, timeout=self.timeout_s) as resp:
+                    if _block_page(resp.geturl()):
+                        raise BlockedError(url, resp.status, f"sent to block page {resp.geturl()}")
                     return resp.status, resp.headers.get("Content-Type", ""), resp.read()
             except urllib.error.HTTPError as err:
+                final_url = getattr(err, "filename", None) or ""
+                if _block_page(final_url):
+                    raise BlockedError(url, err.code, f"sent to block page {final_url}") from err
                 if err.code in RETRY_STATUSES and attempt < self.max_retries:
                     self.sleep(_retry_delay(err.headers.get("Retry-After"), attempt))
                     attempt += 1

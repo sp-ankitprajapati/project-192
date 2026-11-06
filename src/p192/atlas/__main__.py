@@ -25,7 +25,13 @@ from p192.atlas.letters import (
     parse_letter_html,
     parse_listing_html,
 )
-from p192.common.http import DEFAULT_CACHE_DIR, FetchError, PoliteClient, RobotsDisallowedError
+from p192.common.http import (
+    DEFAULT_CACHE_DIR,
+    BlockedError,
+    FetchError,
+    PoliteClient,
+    RobotsDisallowedError,
+)
 from p192.common.jsonl import read_jsonl, write_jsonl
 
 REFS_PATH = Path("data/processed/warning_letters.jsonl")
@@ -97,6 +103,8 @@ def cmd_fetch(args: argparse.Namespace, client: PoliteClient) -> int:
     for i, ref in enumerate(refs, 1):
         try:
             response = client.get(ref.url)
+        except BlockedError:
+            raise
         except (FetchError, RobotsDisallowedError) as err:
             print(f"[{i}/{len(refs)}] skipped: {err}", file=sys.stderr)
             continue
@@ -150,7 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Inspection atlas: FDA warning letters, parsed and counted.",
     )
     parser.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR))
-    parser.add_argument("--interval", type=float, default=2.0, help="seconds between requests")
+    parser.add_argument("--interval", type=float, default=5.0, help="seconds between requests")
     sub = parser.add_subparsers(dest="command", required=True)
 
     probe = sub.add_parser("probe", help="fetch the listing page once and report its structure")
@@ -195,6 +203,9 @@ def main(argv: list[str] | None = None, client: PoliteClient | None = None) -> i
         client = PoliteClient(cache_dir=Path(args.cache_dir), min_interval_s=args.interval)
     try:
         return args.handler(args, client)
+    except BlockedError as err:
+        print(f"stopped by the site's bot protection, not retrying: {err}", file=sys.stderr)
+        return 3
     except RobotsDisallowedError as err:
         print(f"stopped: {err}", file=sys.stderr)
         return 2
