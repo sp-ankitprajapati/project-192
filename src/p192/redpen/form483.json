@@ -1,0 +1,62 @@
+{
+  "source": {
+    "title": "FDA Inspection Observations, FY2025",
+    "page": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-references/inspection-observations",
+    "file": "https://www.fda.gov/media/190190/download?attachment",
+    "tab": "Drugs",
+    "fiscal_year": 2025,
+    "inspections_window": "10/1/2024 to 9/30/2025",
+    "form_483s_issued": 713,
+    "observation_types": 316,
+    "times_cited": 2837
+  },
+  "section": "211.192",
+  "observations": [
+    {
+      "cite_id": "2027",
+      "reference": "21 CFR 211.192",
+      "section": "211.192",
+      "short_description": "Investigations of discrepancies, failures",
+      "long_description": "There is a failure to thoroughly review [any unexplained discrepancy] [the failure of a batch or any of its components to meet any of its specifications] whether or not the batch has been already distributed. Specifically, ***",
+      "frequency": 164,
+      "rank": 2
+    },
+    {
+      "cite_id": "4402",
+      "reference": "21 CFR 211.192",
+      "section": "211.192",
+      "short_description": "Written record of investigation incomplete",
+      "long_description": "Written records of investigations into [unexplained discrepancies] [the failure of a batch or any of its components to meet specifications] do not [always] include the conclusions and follow-up. Specifically, ***",
+      "frequency": 32,
+      "rank": 16
+    },
+    {
+      "cite_id": "4576",
+      "reference": "21 CFR 211.192",
+      "section": "211.192",
+      "short_description": "No written record of investigation",
+      "long_description": "Written records are not [always] made of investigations into [unexplained discrepancies] [the failure of a batch or any of its components to meet specifications]. Specifically, ***",
+      "frequency": 22,
+      "rank": 29
+    },
+    {
+      "cite_id": "2026",
+      "reference": "21 CFR 211.192",
+      "section": "211.192",
+      "short_description": "Quality control unit review of records",
+      "long_description": "Drug product production and control records, are not [reviewed] [approved] by the quality control unit to determine compliance with all established, approved written procedures before a batch is released or distributed. Specifically, ***",
+      "frequency": 9,
+      "rank": 63
+    },
+    {
+      "cite_id": "2028",
+      "reference": "21 CFR 211.192",
+      "section": "211.192",
+      "short_description": "Extent of discrepancy, failure investigations",
+      "long_description": "Investigations of [an unexplained discrepancy] [a failure of a batch or any of its components to meet any of its specifications] did not extend to [other batches of the same drug product] [other drug products that may have been associated with the specific failure or discrepancy]. Specifically, ***",
+      "frequency": 9,
+      "rank": 63
+    }
+  ],
+  "generated": "Written by `python -m p192.atlas observations --redpen-out`; never edit by hand. How and when to regenerate: docs/decisions/0004-redpen-form483-baseline.md."
+}
