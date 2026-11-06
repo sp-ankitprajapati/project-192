@@ -1,7 +1,8 @@
 """Polite HTTP fetching with an on-disk cache.
 
-Project rules (CLAUDE.md): generic user agent, respect robots.txt, pause between
-requests, and never fetch the same URL twice. Standard library only.
+Project rules (CLAUDE.md): an honest, generic user agent, respect robots.txt, pause between
+requests, never fetch the same URL twice, and stop at the first bot-detection page instead of
+retrying. Standard library only.
 """
 
 from __future__ import annotations
@@ -20,10 +21,16 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-USER_AGENT = "p192-research/0.1 (public regulatory data)"
+# None sends the HTTP library's own default ("Python-urllib/3.x"): honest about what we are and
+# generic. fda.gov's bot protection redirected a custom research name to a block page (2026-11-06).
+USER_AGENT: str | None = None
 DEFAULT_CACHE_DIR = Path("data/raw/http_cache")
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 MAX_RETRY_DELAY_S = 120.0
+# Fragments of block-page URLs; landing on one, or getting a page that points to one, ends the
+# run. fda.gov's bot protection (Akamai) sends blocked clients to "apology" pages.
+BLOCK_PAGE_MARKERS = ("/apology_objects/",)
+BLOCK_SNIFF_BYTES = 4096  # a block page names its target near the top (meta refresh or script)
 
 
 class RobotsDisallowedError(Exception):
@@ -39,6 +46,16 @@ class FetchError(Exception):
         self.url = url
         self.status = status
         self.reason = reason
+
+
+class BlockedError(FetchError):
+    """The site's bot protection sent us to a block page. Stop; do not retry or work around it."""
+
+
+def _block_page(final_url: str, body: bytes = b"") -> bool:
+    """True when we were sent to a block page, or the reply itself is one."""
+    head = body[:BLOCK_SNIFF_BYTES].decode("utf-8", errors="replace")
+    return any(marker in final_url or marker in head for marker in BLOCK_PAGE_MARKERS)
 
 
 @dataclass(frozen=True)
@@ -72,7 +89,7 @@ class PoliteClient:
     min_interval_s: float = 2.0
     timeout_s: float = 30.0
     max_retries: int = 3
-    user_agent: str = USER_AGENT
+    user_agent: str | None = USER_AGENT
     opener: urllib.request.OpenerDirector | None = None
     sleep: Callable[[float], None] = time.sleep
     clock: Callable[[], float] = time.monotonic
@@ -80,12 +97,21 @@ class PoliteClient:
     _robots: dict[str, urllib.robotparser.RobotFileParser] = field(
         default_factory=dict, init=False, repr=False
     )
+    _crawl_delay: dict[str, float] = field(default_factory=dict, init=False, repr=False)
     _last_request: float | None = field(default=None, init=False, repr=False)
 
     def __post_init__(self) -> None:
         self.cache_dir = Path(self.cache_dir)
         if self.opener is None:
             self.opener = urllib.request.build_opener()
+
+    @property
+    def agent_name(self) -> str:
+        """The user agent actually sent, which is also the name robots.txt rules are matched on."""
+        if self.user_agent:
+            return self.user_agent
+        defaults = {name.lower(): value for name, value in self.opener.addheaders}
+        return defaults.get("user-agent", "Python-urllib")
 
     def get(self, url: str) -> Response:
         """Return `url`'s body, from the cache when we have fetched it before."""
@@ -120,13 +146,12 @@ class PoliteClient:
         return folder / f"{key}.body", folder / f"{key}.json"
 
     def check_robots(self, url: str) -> None:
-        parts = urllib.parse.urlsplit(url)
-        origin = f"{parts.scheme}://{parts.netloc}"
+        origin = _origin(url)
         parser = self._robots.get(origin)
         if parser is None:
             parser = self._load_robots(origin)
             self._robots[origin] = parser
-        if not parser.can_fetch(self.user_agent, url):
+        if not parser.can_fetch(self.agent_name, url):
             raise RobotsDisallowedError(f"robots.txt disallows {url}")
 
     def _load_robots(self, origin: str) -> urllib.robotparser.RobotFileParser:
@@ -135,6 +160,9 @@ class PoliteClient:
         status, _, body = self._fetch(robots_url)
         if status == 200:
             parser.parse(body.decode("utf-8", errors="replace").splitlines())
+            delay = parser.crawl_delay(self.agent_name)
+            if delay:
+                self._crawl_delay[origin] = float(delay)
         elif status in (401, 403):
             parser.disallow_all = True
         elif 400 <= status < 500:
@@ -146,19 +174,27 @@ class PoliteClient:
     def _fetch(self, url: str) -> tuple[int, str, bytes]:
         attempt = 0
         while True:
-            self._wait_turn()
-            request = urllib.request.Request(url, headers={"User-Agent": self.user_agent})
+            self._wait_turn(url)
+            headers = {"User-Agent": self.user_agent} if self.user_agent else {}
+            request = urllib.request.Request(url, headers=headers)
             self.network_requests += 1
             try:
                 with self.opener.open(request, timeout=self.timeout_s) as resp:
-                    return resp.status, resp.headers.get("Content-Type", ""), resp.read()
+                    body = resp.read()
+                    if _block_page(resp.geturl(), body):
+                        raise BlockedError(url, resp.status, f"got a block page at {resp.geturl()}")
+                    return resp.status, resp.headers.get("Content-Type", ""), body
             except urllib.error.HTTPError as err:
+                final_url = getattr(err, "filename", None) or ""
+                body = err.read()
+                if _block_page(final_url, body):
+                    raise BlockedError(url, err.code, f"got a block page at {final_url}") from err
                 if err.code in RETRY_STATUSES and attempt < self.max_retries:
                     self.sleep(_retry_delay(err.headers.get("Retry-After"), attempt))
                     attempt += 1
                     continue
                 content_type = err.headers.get("Content-Type", "") if err.headers else ""
-                return err.code, content_type, err.read()
+                return err.code, content_type, body
             except (urllib.error.URLError, TimeoutError) as err:
                 if attempt < self.max_retries:
                     self.sleep(_retry_delay(None, attempt))
@@ -166,9 +202,11 @@ class PoliteClient:
                     continue
                 raise FetchError(url, None, f"network error: {err}") from err
 
-    def _wait_turn(self) -> None:
+    def _wait_turn(self, url: str) -> None:
+        """Pause so requests are spaced by our interval, or the site's Crawl-delay if longer."""
+        interval = max(self.min_interval_s, self._crawl_delay.get(_origin(url), 0.0))
         if self._last_request is not None:
-            wait = self.min_interval_s - (self.clock() - self._last_request)
+            wait = interval - (self.clock() - self._last_request)
             if wait > 0:
                 self.sleep(wait)
         self._last_request = self.clock()
@@ -197,6 +235,11 @@ def _retry_delay(retry_after: str | None, attempt: int) -> float:
             except (TypeError, ValueError):
                 pass
     return min(5.0 * (2**attempt), MAX_RETRY_DELAY_S)
+
+
+def _origin(url: str) -> str:
+    parts = urllib.parse.urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}"
 
 
 def _atomic_write(path: Path, data: bytes) -> None:

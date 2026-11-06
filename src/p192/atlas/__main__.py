@@ -1,10 +1,13 @@
-"""Inspection atlas command line. Run it in the Codespace: FDA's sites need open internet.
+"""Inspection atlas command line. FDA's site needs open internet: run it in the Codespace, or
+push a branch named atlas/run-<n> to run it on GitHub Actions (see .github/atlas-run-commands.txt).
 
 uv run python -m p192.atlas probe          # fetch the listing once, report its structure
-uv run python -m p192.atlas list           # listing rows -> data/processed/*.jsonl
-uv run python -m p192.atlas fetch          # letter pages -> facts per letter
-uv run python -m p192.atlas summary        # most-cited CFR sections, overall and India
+uv run python -m p192.atlas list --search India  # listing rows -> data/processed/*.jsonl
+uv run python -m p192.atlas fetch          # drug CGMP letter pages -> facts per letter
+uv run python -m p192.atlas summary        # rules cited in violations, overall and India
+uv run python -m p192.atlas sites --country India  # one profile per facility (FEI)
 uv run python -m p192.atlas save-fixtures  # copy a few cached letters into tests
+uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
 """
 
 from __future__ import annotations
@@ -18,18 +21,29 @@ from pathlib import Path
 from typing import Any
 
 from p192.atlas.letters import (
+    FDA_BASE,
     LISTING_URL,
     LetterRef,
+    datatables_page_url,
+    datatables_source,
     listing_hints,
     parse_datatables_json,
     parse_letter_html,
     parse_listing_html,
 )
-from p192.common.http import DEFAULT_CACHE_DIR, FetchError, PoliteClient, RobotsDisallowedError
+from p192.atlas.sites import build_site_profiles, facts_from_row, ref_from_row
+from p192.common.http import (
+    DEFAULT_CACHE_DIR,
+    BlockedError,
+    FetchError,
+    PoliteClient,
+    RobotsDisallowedError,
+)
 from p192.common.jsonl import read_jsonl, write_jsonl
 
 REFS_PATH = Path("data/processed/warning_letters.jsonl")
 FACTS_PATH = Path("data/processed/warning_letter_facts.jsonl")
+SITES_PATH = Path("data/processed/sites.jsonl")
 PROBE_DIR = Path("data/raw/probe")
 FIXTURE_DIR = Path("tests/fixtures/fda")
 
@@ -57,19 +71,32 @@ def cmd_probe(args: argparse.Namespace, client: PoliteClient) -> int:
 
 
 def cmd_list(args: argparse.Namespace, client: PoliteClient) -> int:
-    headers, refs = parse_listing_html(client.get(args.listing_url).text(), args.listing_url)
-    if args.datatables_url:
-        if not headers:
-            print("no table headers on the listing page; cannot map JSON columns", file=sys.stderr)
+    html = client.get(args.listing_url).text()
+    headers, refs = parse_listing_html(html, args.listing_url)
+    source = None if args.first_page_only else datatables_source(html, args.listing_url)
+    if source is None:
+        if args.search:
+            print("the listing page offers no search endpoint; cannot --search", file=sys.stderr)
             return 1
+        print(f"reading the listing page's own table only ({len(refs)} rows)")
+    elif not headers:
+        print("no table headers on the listing page; cannot map JSON columns", file=sys.stderr)
+        return 1
+    else:
         refs = []
         for page in range(args.max_pages):
-            url = args.datatables_url.format(start=page * args.page_size, length=args.page_size)
+            url = datatables_page_url(source, page * args.page_size, args.page_size, args.search)
             payload = json.loads(client.get(url).text())
-            page_refs = parse_datatables_json(payload, headers, args.listing_url)
-            refs.extend(page_refs)
-            if len(page_refs) < args.page_size:
+            refs.extend(parse_datatables_json(payload, headers, args.listing_url))
+            total = payload.get("recordsFiltered")
+            if page == 0:
+                scope = f" for {args.search!r}" if args.search else ""
+                print(f"FDA reports {total} matching letters{scope}")
+            seen = (page + 1) * args.page_size
+            if not payload.get("data") or (isinstance(total, int) and seen >= total):
                 break
+        else:
+            print(f"stopped after --max-pages {args.max_pages}; the list may be incomplete")
     unique = list({ref.url: ref for ref in refs}.values())
     written = write_jsonl(Path(args.out), unique)
     drug_cgmp = sum(ref.is_drug_cgmp for ref in unique)
@@ -77,24 +104,42 @@ def cmd_list(args: argparse.Namespace, client: PoliteClient) -> int:
     return 0 if written else 1
 
 
+class MissingInputError(Exception):
+    """An earlier step's output file is not there yet."""
+
+
+def _rows(path_arg: str, made_by: str) -> list[dict[str, Any]]:
+    path = Path(path_arg)
+    if not path.exists():
+        raise MissingInputError(f"{path} does not exist yet; run `{made_by}` first")
+    return list(read_jsonl(path))
+
+
 def cmd_fetch(args: argparse.Namespace, client: PoliteClient) -> int:
-    refs = [LetterRef(**row) for row in read_jsonl(Path(args.refs))]
+    refs = [LetterRef(**row) for row in _rows(args.refs, "list")]
     if not args.all_subjects:
         refs = [ref for ref in refs if ref.is_drug_cgmp]
     refs = refs[: args.limit]
     facts = []
+    from_cache = 0
     for i, ref in enumerate(refs, 1):
         try:
             response = client.get(ref.url)
+        except BlockedError:
+            raise
         except (FetchError, RobotsDisallowedError) as err:
             print(f"[{i}/{len(refs)}] skipped: {err}", file=sys.stderr)
             continue
+        from_cache += response.from_cache
         fact = parse_letter_html(ref.url, response.text())
         facts.append(fact)
         sections = ", ".join(fact.cfr_sections[:5]) or "no CFR sections found"
         print(f"[{i}/{len(refs)}] {ref.company[:45]} | {fact.country} | {sections}")
     write_jsonl(Path(args.out), facts)
-    print(f"wrote {len(facts)} letters to {args.out}")
+    fetched = len(facts) - from_cache
+    print(
+        f"wrote {len(facts)} letters to {args.out} ({fetched} downloaded, {from_cache} from cache)"
+    )
     return 0 if facts else 1
 
 
@@ -103,13 +148,15 @@ def _top(counter: Counter[str], n: int) -> str:
 
 
 def cmd_summary(args: argparse.Namespace, client: PoliteClient) -> int:
-    rows: list[dict[str, Any]] = list(read_jsonl(Path(args.facts)))
+    rows = _rows(args.facts, "fetch")
     india = [row for row in rows if row["country"] == "India"]
     print(f"letters: {len(rows)} (India: {len(india)})")
     print("countries: " + _top(Counter(row["country"] or "unknown" for row in rows), 10))
     for label, subset in (("all letters", rows), ("India", india)):
-        counts = Counter(section for row in subset for section in row["cfr_sections"])
-        print(f"most-cited CFR sections, {label} (letters citing each): {_top(counts, args.top)}")
+        counts = Counter(s for row in subset for s in row.get("violation_sections", []))
+        print(f"CFR sections in violation headings, {label} (letters): {_top(counts, args.top)}")
+    act = Counter(section for row in rows for section in row.get("act_sections", []))
+    print("FD&C Act sections (letters citing each): " + _top(act, args.top))
     ich = Counter(code for row in rows for code in row["ich_references"])
     print("ICH references (letters citing each): " + _top(ich, args.top))
     return 0
@@ -119,7 +166,10 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
     fixture_dir = Path(args.fixture_dir)
     fixture_dir.mkdir(parents=True, exist_ok=True)
     index = []
-    for row in list(read_jsonl(Path(args.facts)))[: args.count]:
+    rows = _rows(args.facts, "fetch")
+    if args.country:
+        rows = [row for row in rows if row["country"] == args.country]
+    for row in rows[: args.count]:
         cached = client.cached(row["url"])
         if cached is None:
             print(f"not in cache, skipped: {row['url']}", file=sys.stderr)
@@ -133,13 +183,46 @@ def cmd_save_fixtures(args: argparse.Namespace, client: PoliteClient) -> int:
     return 0 if index else 1
 
 
+def cmd_sites(args: argparse.Namespace, client: PoliteClient) -> int:
+    refs = [ref_from_row(row) for row in _rows(args.refs, "list")]
+    facts = [facts_from_row(row) for row in _rows(args.facts, "fetch")]
+    profiles = build_site_profiles(refs, facts)
+    if args.country:
+        profiles = [p for p in profiles if p.country == args.country]
+    written = write_jsonl(Path(args.out), profiles)
+    letters = sum(len(p.letters) for p in profiles)
+    scope = f" in {args.country}" if args.country else ""
+    print(f"{written} sites{scope}, {letters} letters; profiles in {args.out}")
+    for p in profiles:
+        place = p.indian_state or p.country or "country unknown"
+        cfr = ", ".join(list(p.cfr_section_counts)[:5])
+        act = ", ".join(list(p.act_section_counts)[:2])
+        cites = "; ".join(x for x in (cfr and f"21 CFR {cfr}", act and f"FD&C Act {act}") if x)
+        noun = "letter" if len(p.letters) == 1 else "letters"
+        print(f"  {p.last_letter_date} | {p.companies[0][:42]} | {place} | {p.key}")
+        print(f"      {len(p.letters)} {noun}; violations cite {cites or 'nothing recognised'}")
+    return 0 if written else 1
+
+
+def cmd_download(args: argparse.Namespace, client: PoliteClient) -> int:
+    url = urllib.parse.urljoin(FDA_BASE, args.url)
+    response = client.get(url)
+    out = Path(args.to)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_bytes(response.body)
+    source = "cache" if response.from_cache else "network"
+    kind = response.content_type or "unknown type"
+    print(f"saved {len(response.body):,} bytes ({kind}) from {url} to {out} (from {source})")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m p192.atlas",
         description="Inspection atlas: FDA warning letters, parsed and counted.",
     )
     parser.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR))
-    parser.add_argument("--interval", type=float, default=2.0, help="seconds between requests")
+    parser.add_argument("--interval", type=float, default=5.0, help="seconds between requests")
     sub = parser.add_subparsers(dest="command", required=True)
 
     probe = sub.add_parser("probe", help="fetch the listing page once and report its structure")
@@ -149,9 +232,9 @@ def build_parser() -> argparse.ArgumentParser:
 
     listing = sub.add_parser("list", help="save listing rows as JSON Lines")
     listing.add_argument("--listing-url", default=LISTING_URL)
+    listing.add_argument("--search", help="FDA's full-text search, e.g. India (matches prefixes)")
     listing.add_argument(
-        "--datatables-url",
-        help="JSON endpoint template with {start} and {length}, found with `probe`",
+        "--first-page-only", action="store_true", help="only the rows in the page's own HTML"
     )
     listing.add_argument("--page-size", type=int, default=100)
     listing.add_argument("--max-pages", type=int, default=50)
@@ -173,8 +256,21 @@ def build_parser() -> argparse.ArgumentParser:
     fixtures = sub.add_parser("save-fixtures", help="copy cached letter pages into tests")
     fixtures.add_argument("--facts", default=str(FACTS_PATH))
     fixtures.add_argument("--count", type=int, default=3)
+    fixtures.add_argument("--country", help="only letters to sites in this country, e.g. India")
     fixtures.add_argument("--fixture-dir", default=str(FIXTURE_DIR))
     fixtures.set_defaults(handler=cmd_save_fixtures)
+
+    sites = sub.add_parser("sites", help="group letters by facility (FEI) into site profiles")
+    sites.add_argument("--refs", default=str(REFS_PATH))
+    sites.add_argument("--facts", default=str(FACTS_PATH))
+    sites.add_argument("--country", help="only sites in this country, e.g. India")
+    sites.add_argument("--out", default=str(SITES_PATH))
+    sites.set_defaults(handler=cmd_sites)
+
+    download = sub.add_parser("download", help="save one URL (or FDA path) to a file, politely")
+    download.add_argument("url", help="full URL, or a path on www.fda.gov")
+    download.add_argument("--to", required=True, help="file to write")
+    download.set_defaults(handler=cmd_download)
     return parser
 
 
@@ -184,11 +280,17 @@ def main(argv: list[str] | None = None, client: PoliteClient | None = None) -> i
         client = PoliteClient(cache_dir=Path(args.cache_dir), min_interval_s=args.interval)
     try:
         return args.handler(args, client)
+    except BlockedError as err:
+        print(f"stopped by the site's bot protection, not retrying: {err}", file=sys.stderr)
+        return 3
     except RobotsDisallowedError as err:
         print(f"stopped: {err}", file=sys.stderr)
         return 2
     except FetchError as err:
         print(f"fetch failed: {err}", file=sys.stderr)
+        return 1
+    except MissingInputError as err:
+        print(f"nothing to read: {err}", file=sys.stderr)
         return 1
 
 

@@ -1,0 +1,73 @@
+# atlas run 42175752865 on atlas/run-5, 2026-11-06T06:39:12Z
+
+$ python -m p192.atlas list --search India
+FDA reports 96 matching letters for 'India'
+wrote 96 letters (55 drug CGMP) to data/processed/warning_letters.jsonl
+
+$ python -m p192.atlas fetch --limit 60
+[1/55] Pritam International Private Limited | India | 81.30, 211.22, 211.194, 211.84, 211.100
+[2/55] Reliance Life Sciences Private Limited | India | 211.194, 211.113, 211.34
+[3/55] Shoolin Pharma Chem LLP | India | no CFR sections found
+[4/55] Eugia Pharma Specialities Limited | India | 211.42, 211.113
+[5/55] Auriga Research Pvt. Ltd. | India | 211.194, 211.22, 211.34
+[6/55] Dabur India Limited | India | 211.22, 211.194, 211.67, 211.100
+[7/55] Shimoga Chemicals | India | no CFR sections found
+[8/55] BioMylz Pvt. Ltd. | India | 211.22, 211.100, 211.160, 211.34, 207.49
+[9/55] Wizcure Pharmaa Private Limited | India | 211.194, 211.42, 211.113, 211.67, 211.34
+[10/55] Umendra Life Sciences Private Limited | India | 211.22, 211.160, 211.84
+[11/55] Zydus Lifesciences Limited | India | 211.84, 211.22
+[12/55] Gopaldas Visram & Co., Ltd. | India | 211.22, 211.192, 211.160, 211.84
+[13/55] Alchymars ICM SM Private Limited | India | 211.34
+[14/55] Flowchem Pharma Private Limited | India | no CFR sections found
+[15/55] Tentamus India Private Limited | India | 211.22, 211.192, 211.160
+[16/55] Cdymax India Pharma Private Limited | India | no CFR sections found
+[17/55] Somerset Therapeutics Private Limited | United States | 314.81, 211.192, 211.42, 211.113
+[18/55] Hikal Limited | India | no CFR sections found
+[19/55] Amneal Pharmaceuticals, LLC | United States | 211.192, 211.160
+[20/55] Shiva Analyticals Private Limited | India | 211.192, 211.22, 211.34
+[21/55] Macsen Drugs | India | no CFR sections found
+[22/55] Glenmark Pharmaceuticals Limited | India | 211.192, 211.166, 211.160, 211.34
+[23/55] Kenil Healthcare Private Limited | India | 211.67, 211.42, 211.22, 211.100, 211.166
+[24/55] Mentha & Allied Products Private Ltd. | India | no CFR sections found
+[25/55] Aspen Biopharma Labs Private Limited | India | no CFR sections found
+[26/55] Granules India Limited | India | 211.67, 211.58, 211.68
+[27/55] Jagsonpal Pharmaceuticals Limited | India | 207.57, 207.41, 207.49
+[28/55] Global Calcium Pvt. Limited | India | no CFR sections found
+[29/55] Indoco Remedies Limited | India | 211.160, 211.113, 211.42, 211.192, 211.22
+[30/55] Bhargava Phytolab Private Limited | India | 211.100, 211.113
+[31/55] Akron Formulations India Private Limited | India | 211.22, 211.160, 211.34
+[32/55] Viatris, Inc. | United States | 211.22, 211.192, 211.34
+[33/55] Micro Orgo Chem | India | no CFR sections found
+[34/55] Unexo Lifesciences, Private Limited | India | 211.22, 211.188, 211.68, 211.67
+[35/55] Eugia Pharma Specialities Limited | India | 211.194, 211.188, 211.180, 211.113, 211.192
+[36/55] Velocity Pharma LLC | United States | no CFR sections found
+[37/55] Natco Pharma Limited | India | 211.67, 211.192
+[38/55] Kilitch Healthcare India Limited | India | 211.113, 211.194, 211.42, 211.22, 211.166
+[39/55] Madhu Instruments Private Limited | India | no CFR sections found
+[40/55] Patcos Cosmetics Pvt. Ltd. | India | 211.84, 211.22, 211.34
+[41/55] Intas Pharmaceuticals Limited | India | 211.22, 211.192, 211.100, 211.113
+[42/55] Cipla Limited | India | 314.81, 211.192, 211.113, 211.22, 211.34
+[43/55] Sun Pharmaceutical Industries Ltd. | India | 211.113, 211.42, 211.63, 211.192, 211.67
+[44/55] Suhan Aerosol | India | 211.84, 211.22, 211.34
+[45/55] Orchid Lifesciences | India | 211.84, 211.22, 211.34
+[46/55] Intas Pharmaceuticals Limited | India | 211.22, 211.194, 211.160, 211.100, 211.165
+[47/55] Medgel Private Limited | India | 211.192, 211.22, 211.84, 211.34
+[48/55] Baxter Healthcare Corporation | United States | 211.192, 211.67, 211.100, 211.63, 211.34
+[49/55] Centaur Pharmaceuticals Private Ltd. | India | 211.67, 211.22
+[50/55] Centaur Pharmaceuticals Private Ltd. | India | no CFR sections found
+[51/55] Champaklal Maganlal Homeo Pharmacy Private Li | India | 211.84, 211.34
+[52/55] Centrient Pharmaceuticals India Private Limit | India | no CFR sections found
+[53/55] Indiana Chem-Port | India | 207.17, 207.41
+[54/55] Aurobindo Pharmaceutical Limited | India | no CFR sections found
+[55/55] Biotek India | India | 211.165, 211.84, 211.166, 201.128, 211.34
+wrote 55 letters to data/processed/warning_letter_facts.jsonl
+
+$ python -m p192.atlas summary
+letters: 55 (India: 50)
+countries: India (50), United States (5)
+most-cited CFR sections, all letters (letters citing each): 211.22 (23), 211.34 (23), 211.192 (16), 211.84 (11), 211.113 (11), 211.160 (10), 211.67 (9), 211.194 (8), 211.100 (8), 211.42 (7)
+most-cited CFR sections, India (letters citing each): 211.22 (22), 211.34 (21), 211.192 (12), 211.84 (11), 211.113 (10), 211.160 (9), 211.194 (8), 211.67 (8), 211.100 (7), 211.42 (6)
+ICH references (letters citing each): Q7 (7), Q10 (5)
+
+$ python -m p192.atlas save-fixtures --count 100 --fixture-dir tests/fixtures/fda/run
+saved 55 letters to tests/fixtures/fda/run; review index.json before committing

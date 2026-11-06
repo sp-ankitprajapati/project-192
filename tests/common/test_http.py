@@ -1,6 +1,7 @@
 import pytest
+from conftest import FIXTURES
 
-from p192.common.http import USER_AGENT, FetchError, RobotsDisallowedError, _retry_delay
+from p192.common.http import BlockedError, FetchError, RobotsDisallowedError, _retry_delay
 
 
 def test_fetches_once_then_serves_from_cache(site, make_client):
@@ -28,13 +29,60 @@ def test_cache_survives_a_new_client(site, make_client):
     assert site.hits["/page"] == 1
 
 
-def test_sends_only_the_generic_user_agent(site, make_client):
+def test_default_user_agent_is_the_honest_library_default(site, make_client):
     site.respond("/page", "x")
     client, _ = make_client()
     client.get(site.base_url + "/page")
 
     assert site.user_agents
-    assert set(site.user_agents) == {USER_AGENT}
+    assert all(ua.startswith("Python-urllib/") for ua in site.user_agents)
+    assert client.agent_name.startswith("Python-urllib/")
+
+
+def test_custom_user_agent_is_sent_and_used_for_robots(site, make_client):
+    site.respond("/robots.txt", "User-agent: tester\nDisallow: /\n", content_type="text/plain")
+    site.respond("/page", "x")
+    client, _ = make_client(user_agent="tester/1.0")
+
+    with pytest.raises(RobotsDisallowedError):
+        client.get(site.base_url + "/page")
+    assert site.user_agents == ["tester/1.0"]
+
+
+def test_block_page_redirect_stops_without_retrying(site, make_client):
+    site.respond("/page", status=302, headers={"Location": "/apology_objects/abuse.html"})
+    client, sleeps = make_client()
+
+    with pytest.raises(BlockedError):
+        client.get(site.base_url + "/page")
+
+    assert site.hits["/page"] == 1
+    assert sleeps == []
+    assert client.cached(site.base_url + "/page") is None
+
+
+def test_block_page_served_with_200_also_stops(site, make_client):
+    site.respond("/page", status=302, headers={"Location": "/apology_objects/sorry.html"})
+    site.respond("/apology_objects/sorry.html", "<title>FDA Apology</title>")
+    client, _ = make_client()
+
+    with pytest.raises(BlockedError):
+        client.get(site.base_url + "/page")
+
+
+def test_block_page_without_a_redirect_also_stops(site, make_client):
+    # the shape fda.gov served on 2026-11-06, minus the Location header
+    page = (
+        '<html><head><title>FDA Apology</title><noscript><meta http-equiv="refresh" '
+        'content="0; url=/apology_objects/abuse-detection-apology.html"></noscript></head></html>'
+    )
+    site.respond("/page", page, status=302)
+    client, sleeps = make_client()
+
+    with pytest.raises(BlockedError):
+        client.get(site.base_url + "/page")
+    assert site.hits["/page"] == 1
+    assert sleeps == []
 
 
 def test_respects_robots_disallow(site, make_client):
@@ -100,6 +148,35 @@ def test_waits_between_network_requests(site, make_client):
     # robots.txt, then /a, then /b: the second and third requests each wait the full interval
     assert sleeps.count(2.0) == 2
     assert client.network_requests == 3
+
+
+def test_honours_robots_crawl_delay_when_longer_than_our_interval(site, make_client):
+    site.respond("/robots.txt", "User-agent: *\nCrawl-delay: 5\n", content_type="text/plain")
+    site.respond("/a", "a")
+    site.respond("/b", "b")
+    client, sleeps = make_client(min_interval_s=2.0, clock=lambda: 100.0)
+
+    client.get(site.base_url + "/a")
+    client.get(site.base_url + "/b")
+
+    assert sleeps.count(5.0) == 2
+    assert 2.0 not in sleeps
+
+
+def test_fdas_real_robots_file_spaces_requests_30_seconds_apart(site, make_client):
+    # FDA's robots.txt (2026-11-06) asks every other crawler for "Crawl-Delay: 30".
+    robots = (FIXTURES / "fda" / "robots.txt").read_text(encoding="utf-8")
+    site.respond("/robots.txt", robots, content_type="text/plain")
+    site.respond("/a", "a")
+    site.respond("/b", "b")
+    client, sleeps = make_client(min_interval_s=5.0, clock=lambda: 100.0)
+
+    client.get(site.base_url + "/a")
+    client.get(site.base_url + "/b")
+
+    assert sleeps.count(30.0) == 2
+    with pytest.raises(RobotsDisallowedError):
+        client.get(site.base_url + "/node/360089")
 
 
 @pytest.mark.parametrize(
