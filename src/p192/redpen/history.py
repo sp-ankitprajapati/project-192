@@ -66,6 +66,8 @@ class PlantHistory:
     citations_scope: str | None  # from the metadata file, None when it is missing
     caveat: str | None  # FDA's own caveat about its citation data
     caveat_source: str | None
+    city: str | None = None  # as FDA's citations give it, newest inspection first
+    state: str | None = None  # the Indian state the atlas resolved, None when it did not
 
     def inspections_citing(self, cite_id: str) -> tuple[HistoryInspection, ...]:
         return tuple(i for i in self.inspections if i.cites(cite_id))
@@ -102,6 +104,7 @@ def load_history(atlas_dir: Path, fei: str) -> PlantHistory:
         place = profile.get("indian_state") or profile.get("city") or profile.get("country")
     elif rows:
         place = rows[0].get("city") or rows[0].get("country")
+    newest = max(rows, key=lambda row: row.get("inspection_end_date") or "", default={})
     return PlantHistory(
         fei=fei,
         found=bool(profile or rows),
@@ -112,6 +115,8 @@ def load_history(atlas_dir: Path, fei: str) -> PlantHistory:
         citations_scope=meta.get("scope"),
         caveat=meta.get("caveat"),
         caveat_source=meta.get("caveat_source"),
+        city=(profile or {}).get("city") or newest.get("city"),
+        state=(profile or {}).get("indian_state"),
     )
 
 
