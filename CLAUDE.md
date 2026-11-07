@@ -147,6 +147,11 @@ Python 3.12, managed with uv. Tests with pytest, lint and format with ruff.
   violations (Jagsonpal 2025, Madhu Instruments 2024). Checked on the 55 letters of run
   42180018472 (`src/p192/atlas/violations.py`, decision 0003).
   Example: `tests/fixtures/fda/viatris-inc-690897-12192024.html`
+- FDA's Form 483 FAQ says a 483 is issued to firm management at the end of an inspection when
+  investigators observe conditions that in their judgment may violate the FD&C Act, and that it
+  "does not constitute a final Agency determination". Plant briefs quote those words (decision
+  0008). Checked 2026-11-07.
+  https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/inspection-references/fda-form-483-frequently-asked-questions
 - FDA's yearly "Inspection Observations" files (Excel, FY2006 to FY2025 on 2026-11-06) count
   Form 483 observations nationally. Program-area tabs (Drugs, Devices, ...) have the columns
   Citation Program Area, Cite ID (or "Cite Id"), Reference Number, Short Description, Long

@@ -43,7 +43,14 @@ uv run python -m p192.atlas citations --country India --since 2021-01-01 \
 uv run python -m p192.atlas sites --country India --citations data/processed/form483_citations.jsonl
 uv run python -m p192.atlas precedents --section 211.192 --country India \
   --refs ROWS.jsonl --pages SAVED_PAGES_DIR --scope "..."  # red pen precedents, offline
+uv run python -m p192.atlas brief --fei 3012932394 --atlas ../atlas-data/india \
+  --out-dir briefs              # one-page HTML brief of a plant's FDA record, offline
 ```
+
+`brief` writes a one-page brief of a plant's public FDA record for a first conversation with its
+QA team: its latest Form 483, its warning letters, FDA's and India's figures for investigations
+(21 CFR 211.192) and two sentences from other plants' warning letters, each with its source.
+Print it to PDF from a browser, on A4 (`docs/decisions/0008-plant-briefs.md`).
 
 `precedents` reads saved letter pages only, never fda.gov. It writes
 `src/p192/redpen/precedents.jsonl` and its scope, `precedents.meta.json`. The exact command
