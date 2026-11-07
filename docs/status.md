@@ -1,6 +1,6 @@
 # Status and next steps
 
-Updated 2026-11-06, end of day. CLAUDE.md imports this file, so every Claude Code session starts with it.
+Updated 2026-11-07. CLAUDE.md imports this file, so every Claude Code session starts with it.
 Update it when a piece of work lands.
 
 ## Done
@@ -45,10 +45,16 @@ Update it when a piece of work lands.
   downloaded no letters and made three requests to FDA.
 - **FDA downloads** run on GitHub Actions (`atlas-run`; decision 0002), because cloud Claude
   sessions on claude.ai cannot reach fda.gov.
+- **Plant briefs** (decision 0008). `atlas brief --fei ...` writes a one-page HTML brief of a
+  plant's public FDA record, every figure sourced, for first conversations with QA teams.
+  Briefs for the first 10 outreach plants were made on 2026-11-07 from `atlas-data`.
 
 ## Next, in order
 
-1. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
+1. Customer discovery: 10 calls with QA people at Indian plants whose 483s cite 21 CFR 211.192,
+   proposed by 4 December 2026. The kit (targets, messages, interview guide) is a Claude doc
+   outside the repository; call notes stay out of GitHub, like any plant's information.
+2. Widen the atlas beyond the "India" search when Phase 0 needs other countries.
 
 ## Open items for the repository owner
 
@@ -57,7 +63,8 @@ Update it when a piece of work lands.
   `atlas/run-1` to `atlas/run-4`, `feat/atlas-warning-letters`, `feat/redpen-v0`,
   `feat/atlas-actions-run`, `docs/status-handoff`, `feat/redpen-precedents`,
   `feat/form483-baseline`, `feat/dashboard-citations`, `feat/atlas-weekly`,
-  `fix/redpen-examples`, `docs/status-phase0`. Keep `atlas-data`, `atlas/run-5` (the source
+  `fix/redpen-examples`, `docs/status-phase0`, `fix/form483-join`, `feat/redpen-plant-history`,
+  `feat/atlas-brief`. Keep `atlas-data`, `atlas/run-5` (the source
   named in decision 0003) and `atlas/run-6` (FY2021 to FY2024 Inspection Observations files).
 
 ## Working in a Claude Code cloud session (the Code tab)

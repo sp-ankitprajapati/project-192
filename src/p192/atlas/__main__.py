@@ -11,6 +11,7 @@ uv run python -m p192.atlas save-fixtures  # copy a few cached letters into test
 uv run python -m p192.atlas precedents --section 211.192 --country India --pages DIR --scope TEXT
                                            # red pen precedents from saved pages, offline
 uv run python -m p192.atlas download URL --to FILE  # one polite, cached download
+uv run python -m p192.atlas brief --fei 3012932394 --atlas DIR  # one-page plant brief, offline
 """
 
 from __future__ import annotations
@@ -21,9 +22,11 @@ import sys
 import urllib.parse
 from collections import Counter
 from dataclasses import asdict
+from datetime import date
 from pathlib import Path
 from typing import Any
 
+from p192.atlas.brief import BriefError, atlas_counts, brief_html
 from p192.atlas.dashboard import (
     API_DOCS,
     CITATIONS_URL,
@@ -72,6 +75,7 @@ CITATIONS_PATH = Path("data/processed/form483_citations.jsonl")
 PRECEDENTS_PATH = Path("src/p192/redpen/precedents.jsonl")
 PROBE_DIR = Path("data/raw/probe")
 FIXTURE_DIR = Path("tests/fixtures/fda")
+BRIEFS_DIR = Path("data/processed/briefs")
 
 
 def cmd_probe(args: argparse.Namespace, client: PoliteClient) -> int:
@@ -470,6 +474,25 @@ def cmd_download(args: argparse.Namespace, client: PoliteClient) -> int:
     return 0
 
 
+def cmd_brief(args: argparse.Namespace, client: PoliteClient) -> int:
+    """One-page HTML brief per plant from atlas files (no network; decision 0008)."""
+    atlas_dir = Path(args.atlas)
+    prepared = args.date or date.today()
+    try:
+        counts = atlas_counts(atlas_dir)
+        pages = {fei: brief_html(atlas_dir, fei, prepared, counts) for fei in args.fei}
+    except BriefError as err:
+        print(f"cannot write the brief: {err}", file=sys.stderr)
+        return 1
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for fei, page in pages.items():
+        path = out_dir / f"brief-{fei}.html"
+        path.write_text(page, encoding="utf-8")
+        print(f"wrote {path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m p192.atlas",
@@ -574,6 +597,19 @@ def build_parser() -> argparse.ArgumentParser:
     download.add_argument("url", help="full URL, or a path on www.fda.gov")
     download.add_argument("--to", required=True, help="file to write")
     download.set_defaults(handler=cmd_download)
+
+    brief = sub.add_parser("brief", help="one-page HTML brief of a plant's FDA record (no network)")
+    brief.add_argument("--fei", nargs="+", required=True, help="the plants' FEI numbers")
+    brief.add_argument(
+        "--atlas",
+        default="data/processed",
+        help="folder with sites.jsonl and form483_citations.jsonl (e.g. india/ on atlas-data)",
+    )
+    brief.add_argument("--out-dir", default=str(BRIEFS_DIR), help="writes brief-<FEI>.html here")
+    brief.add_argument(
+        "--date", type=date.fromisoformat, help="the date printed as prepared (default today)"
+    )
+    brief.set_defaults(handler=cmd_brief)
     return parser
 
 
