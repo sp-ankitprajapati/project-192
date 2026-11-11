@@ -1,0 +1,468 @@
+# atlas-weekly 43015986093, 2026-11-11T11:55:57Z
+
+$ python -m p192.atlas seed-cache --pages /home/runner/work/_temp/atlas-data/india/letters
+seeded the cache with 0 saved pages from /home/runner/work/_temp/atlas-data/india/letters
+
+$ python -m p192.atlas list --search India --refresh
+FDA reports 97 matching letters for 'India'
+wrote 97 letters (56 drug CGMP) to data/processed/warning_letters.jsonl
+
+$ python -m p192.atlas fetch --limit 500
+[1/56] USV Private Limited | India | 211.113, 211.42, 211.63, 211.160, 211.34
+[2/56] Pritam International Private Limited | India | 81.30, 211.22, 211.194, 211.84, 211.100
+[3/56] Reliance Life Sciences Private Limited | India | 211.194, 211.113, 211.34
+[4/56] Shoolin Pharma Chem LLP | India | no CFR sections found
+[5/56] Eugia Pharma Specialities Limited | India | 211.42, 211.113
+[6/56] Auriga Research Pvt. Ltd. | India | 211.194, 211.22, 211.34
+[7/56] Dabur India Limited | India | 211.22, 211.194, 211.67, 211.100
+[8/56] BioMylz Pvt. Ltd. | India | 211.22, 211.100, 211.160, 211.34, 207.49
+[9/56] Shimoga Chemicals | India | no CFR sections found
+[10/56] Wizcure Pharmaa Private Limited | India | 211.194, 211.42, 211.113, 211.67, 211.34
+[11/56] Gopaldas Visram & Co., Ltd. | India | 211.22, 211.192, 211.160, 211.84
+[12/56] Umendra Life Sciences Private Limited | India | 211.22, 211.160, 211.84
+[13/56] Zydus Lifesciences Limited | India | 211.84, 211.22
+[14/56] Alchymars ICM SM Private Limited | India | 211.34
+[15/56] Flowchem Pharma Private Limited | India | no CFR sections found
+[16/56] Tentamus India Private Limited | India | 211.22, 211.192, 211.160
+[17/56] Cdymax India Pharma Private Limited | India | no CFR sections found
+[18/56] Somerset Therapeutics Private Limited | India | 314.81, 211.192, 211.42, 211.113
+[19/56] Hikal Limited | India | no CFR sections found
+[20/56] Amneal Pharmaceuticals, LLC | India | 211.192, 211.160
+[21/56] Shiva Analyticals Private Limited | India | 211.192, 211.22, 211.34
+[22/56] Macsen Drugs | India | no CFR sections found
+[23/56] Glenmark Pharmaceuticals Limited | India | 211.192, 211.166, 211.160, 211.34
+[24/56] Kenil Healthcare Private Limited | India | 211.67, 211.42, 211.22, 211.100, 211.166
+[25/56] Mentha & Allied Products Private Ltd. | India | no CFR sections found
+[26/56] Aspen Biopharma Labs Private Limited | India | no CFR sections found
+[27/56] Granules India Limited | India | 211.67, 211.58, 211.68
+[28/56] Jagsonpal Pharmaceuticals Limited | India | 207.57, 207.41, 207.49
+[29/56] Global Calcium Pvt. Limited | India | no CFR sections found
+[30/56] Indoco Remedies Limited | India | 211.160, 211.113, 211.42, 211.192, 211.22
+[31/56] Bhargava Phytolab Private Limited | India | 211.100, 211.113
+[32/56] Akron Formulations India Private Limited | India | 211.22, 211.160, 211.34
+[33/56] Viatris, Inc. | India | 211.22, 211.192, 211.34
+[34/56] Micro Orgo Chem | India | no CFR sections found
+[35/56] Unexo Lifesciences, Private Limited | India | 211.22, 211.188, 211.68, 211.67
+[36/56] Eugia Pharma Specialities Limited | India | 211.194, 211.188, 211.180, 211.113, 211.192
+[37/56] Velocity Pharma LLC | United States | no CFR sections found
+[38/56] Natco Pharma Limited | India | 211.67, 211.192
+[39/56] Kilitch Healthcare India Limited | India | 211.113, 211.194, 211.42, 211.22, 211.166
+[40/56] Madhu Instruments Private Limited | India | no CFR sections found
+[41/56] Patcos Cosmetics Pvt. Ltd. | India | 211.84, 211.22, 211.34
+[42/56] Intas Pharmaceuticals Limited | India | 211.22, 211.192, 211.100, 211.113
+[43/56] Cipla Limited | India | 314.81, 211.192, 211.113, 211.22, 211.34
+[44/56] Sun Pharmaceutical Industries Ltd. | India | 211.113, 211.42, 211.63, 211.192, 211.67
+[45/56] Suhan Aerosol | India | 211.84, 211.22, 211.34
+[46/56] Orchid Lifesciences | India | 211.84, 211.22, 211.34
+[47/56] Intas Pharmaceuticals Limited | India | 211.22, 211.194, 211.160, 211.100, 211.165
+[48/56] Medgel Private Limited | India | 211.192, 211.22, 211.84, 211.34
+[49/56] Baxter Healthcare Corporation | India | 211.192, 211.67, 211.100, 211.63, 211.34
+[50/56] Centaur Pharmaceuticals Private Ltd. | India | 211.67, 211.22
+[51/56] Centaur Pharmaceuticals Private Ltd. | India | no CFR sections found
+[52/56] Champaklal Maganlal Homeo Pharmacy Private Li | India | 211.84, 211.34
+[53/56] Centrient Pharmaceuticals India Private Limit | India | no CFR sections found
+[54/56] Indiana Chem-Port | India | 207.17, 207.41
+[55/56] Aurobindo Pharmaceutical Limited | India | no CFR sections found
+[56/56] Biotek India | India | 211.165, 211.84, 211.166, 201.128, 211.34
+wrote 56 letters to data/processed/warning_letter_facts.jsonl (1 downloaded, 55 from cache)
+
+$ python -m p192.atlas save-fixtures --count 500 --fixture-dir /home/runner/work/_temp/atlas-data/india/letters
+saved 56 letters to /home/runner/work/_temp/atlas-data/india/letters; review index.json before committing
+
+$ python -m p192.atlas summary
+letters: 56 (India: 55)
+countries: India (55), United States (1)
+CFR sections in violation headings, all letters (letters): 211.22 (23), 211.192 (16), 211.113 (12), 211.84 (11), 211.160 (9), 211.67 (9), 211.42 (8), 211.194 (8), 211.100 (8), 211.166 (4)
+CFR sections in violation headings, India (letters): 211.22 (23), 211.192 (16), 211.113 (12), 211.84 (11), 211.160 (9), 211.67 (9), 211.42 (8), 211.194 (8), 211.100 (8), 211.166 (4)
+FD&C Act sections (letters citing each): 501(a)(2)(B) (55), 801(a)(3) (49), 704(a)(4) (10), 501(a)(2)(A) (4), 501(b) (3), 501(j) (3), 510(j) (2), 502(o) (2), 510(j)(1) (2), 505(k) (2)
+ICH references (letters citing each): Q7 (7), Q10 (5)
+
+$ python -m p192.atlas citations --country India --since 2021-01-01 --program-area Drugs --refresh
+FDA reports 1446 matching citations
+kept 664 in program area 'Drugs'
+wrote 664 citations from 156 inspections at 144 plants, inspections ending 2021-09-17 to 2026-08-20
+scope: Form 483 citations from FDA's Data Dashboard, Drugs program area, inspections in India ending 2021-09-17 to 2026-08-20, retrieved 2026-11-11 (data/processed/form483_citations.meta.json)
+21 CFR sections cited (inspections citing each): 211.22 (74), 211.192 (72), 211.160 (58), 211.67 (45), 211.113 (41), 211.68 (40), 211.100 (37), 211.42 (32), 211.194 (21), 211.165 (19)
+
+$ python -m p192.atlas sites --country India --citations data/processed/form483_citations.jsonl
+181 sites in India, 55 letters, 156 inspections with a Form 483; profiles in data/processed/sites.jsonl
+  2026-11-02 | USV Private Limited | Dadra and Nagar Haveli and Daman and Diu | FEI 3004086192
+      1 letter; violations cite 21 CFR 211.113, 211.42, 211.63, 211.160; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2022-11-17; 21 CFR cited: 211.192 (1), 211.166 (1), 211.110 (1), 211.160 (1), 211.113 (1)
+  2026-10-27 | Pritam International Private Limited | Uttarakhand | FEI 3020826443
+      1 letter; violations cite 21 CFR 211.194, 211.84, 211.22, 211.100, 211.25; FD&C Act 704(a)(4), 501(a)(2)(B)
+  2026-08-20 | Choksi Laboratories Limited | Madhya Pradesh | FEI 3006091736
+      1 inspection with a 483, latest 2026-08-20; 21 CFR cited: 211.22 (1), 211.192 (1), 211.165 (1), 211.160 (1)
+  2026-08-18 | Reliance Life Sciences Private Limited | Maharashtra | FEI 3009510975
+      1 letter; violations cite 21 CFR 211.194, 211.113; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2026-08-18 | Shoolin Pharma Chem LLP | Gujarat | FEI 3038200383
+      1 letter; violations cite FD&C Act 501(a)(2)(A), 501(a)(2)(B)
+  2026-08-14 | Alder Biochem Private Limited | Dehradun | FEI 3027305199
+      1 inspection with a 483, latest 2026-08-14; 21 CFR cited: 211.194 (1)
+  2026-08-13 | Eugia Pharma Specialities Limited | Telangana | FEI 3011960448
+      1 letter; violations cite 21 CFR 211.42, 211.113; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2026-08-12 | Auriga Research Pvt. Ltd. | Karnataka | FEI 3019975128
+      1 letter; violations cite 21 CFR 211.194, 211.22; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2026-02-06; 21 CFR cited: 211.22 (1), 211.192 (1), 211.160 (1)
+  2026-08-12 | Steril-Gene Life Sciences Private Ltd | Puducherry | FEI 3014319211
+      1 inspection with a 483, latest 2026-08-12; 21 CFR cited: 211.192 (1), 211.188 (1), 211.84 (1), 211.68 (1), 211.42 (1)
+  2026-08-11 | Galentic Pharma (India) Pvt. Ltd | Gandhidham | FEI 3012178852
+      2 inspections with a 483, latest 2026-08-11; 21 CFR cited: 211.113 (2), 211.165 (2), 211.166 (1), 211.68 (1), 211.22 (1)
+  2026-07-31 | Aizant Drug Research Solutions Private Ltd | Telangana | FEI 3008243902
+      1 inspection with a 483, latest 2026-07-31; 21 CFR cited: 211.67 (1), 211.84 (1), 211.58 (1)
+  2026-07-28 | Graviti Pharmaceuticals Private Limited | Telangana | FEI 3012932394
+      1 inspection with a 483, latest 2026-07-28; 21 CFR cited: 211.67 (1), 211.192 (1), 211.84 (1)
+  2026-07-24 | Dabur India Limited | Dadra and Nagar Haveli and Daman and Diu | FEI 3001413302
+      1 letter; violations cite 21 CFR 211.22, 211.194, 211.67, 211.100; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2026-01-16; 21 CFR cited: 211.192 (1), 211.65 (1), 211.56 (1), 211.22 (1), 211.180 (1)
+  2026-07-13 | BioMylz Pvt. Ltd. | Karnataka | FEI 3013697420
+      1 letter; violations cite 21 CFR 211.22, 211.100, 211.160; FD&C Act 501(a)(2)(B), 510(j)
+  2026-07-13 | Shimoga Chemicals | Maharashtra | FEI 3033881432
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2026-06-30 | OneSource Specialty Pharma Limited | Karnataka | FEI 3003813519
+      2 inspections with a 483, latest 2026-06-30; 21 CFR cited: 211.113 (2), 211.192 (1), 211.84 (1), 211.22 (1), 211.180 (1)
+  2026-06-26 | Hetero Labs Ltd. Unit VI | Mahaboob Nagar | FEI 3008294355
+      1 inspection with a 483, latest 2026-06-26; 21 CFR cited: 211.188 (1), 211.68 (1), 211.42 (1), 211.110 (1), 211.113 (1)
+  2026-06-24 | Wizcure Pharmaa Private Limited | Rajasthan | FEI 3030304532
+      1 letter; violations cite 21 CFR 211.194, 211.42, 211.113, 211.67; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2026-06-02 | Gopaldas Visram & Co., Ltd. | Maharashtra | FEI 3009565091
+      1 letter; violations cite 21 CFR 211.22, 211.192, 211.84; FD&C Act 704(a)(4), 501(a)(2)(B)
+      1 inspection with a 483, latest 2025-01-24; 21 CFR cited: 211.84 (1), 211.68 (1), 211.22 (1), 211.67 (1), 211.100 (1)
+  2026-06-02 | Umendra Life Sciences Private Limited | Gujarat | FEI 3035187076
+      1 letter; violations cite 21 CFR 211.22, 211.84; FD&C Act 704(a)(4), 501(a)(2)(B)
+  2026-06-02 | Zydus Lifesciences Limited | Himachal Pradesh | FEI 3005430968
+      1 letter; violations cite 21 CFR 211.84, 211.22; FD&C Act 704(a)(4), 501(a)(2)(B)
+  2026-05-21 | Alchymars ICM SM Private Limited | Tamil Nadu | FEI 3005216842
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2026-05-15 | Emcure Pharmaceuticals Limited | Gujarat | FEI 3014595023
+      2 inspections with a 483, latest 2026-05-15; 21 CFR cited: 211.160 (2), 211.198 (1), 211.192 (1), 211.63 (1), 211.113 (1)
+  2026-05-05 | Zydus Lifesciences Limited | Gujarat | FEI 3012977526
+      1 inspection with a 483, latest 2026-05-05; 21 CFR cited: 211.192 (1), 211.42 (1), 211.110 (1), 211.113 (1), 211.68 (1)
+  2026-04-21 | Ajanta Pharma Ltd. | Paithan | FEI 3006785788
+      1 inspection with a 483, latest 2026-04-21; 21 CFR cited: 211.192 (1), 211.63 (1), 211.22 (1), 211.67 (1), 211.100 (1)
+  2026-03-11 | Flowchem Pharma Private Limited | Andhra Pradesh | FEI 3019853324
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2026-03-03 | Tentamus India Private Limited | Telangana | FEI 3010960741
+      1 letter; violations cite 21 CFR 211.22, 211.192, 211.160; FD&C Act 501(a)(2)(B), 501(j)
+      1 inspection with a 483, latest 2022-09-23; 21 CFR cited: 211.22 (1), 211.192 (1), 211.160 (1)
+  2026-02-20 | Acme Generics Private Limited | Solan | FEI 3012112224
+      1 inspection with a 483, latest 2026-02-20; 21 CFR cited: 211.84 (1), 211.100 (1)
+  2026-02-06 | Eugia Pharma Specialities Limited | Telangana | FEI 3008461619
+      1 letter; violations cite 21 CFR 211.194, 211.188, 211.113, 211.192; FD&C Act 501(a)(2)(B), 801(a)(3)
+      2 inspections with a 483, latest 2026-02-06; 21 CFR cited: 211.192 (2), 211.194 (2), 211.160 (2), 211.113 (2), 211.167 (1)
+  2026-02-06 | Sun Pharmaceutical Industries Ltd | Gujarat | FEI 3004520113
+      1 inspection with a 483, latest 2026-02-06; 21 CFR cited: 211.22 (1)
+  2026-02-03 | MEGHMANI LLP | Dahej | FEI 3030599291
+      1 inspection with a 483, latest 2026-02-03; 21 CFR cited: 211.63 (1), 211.56 (1), 211.105 (1), 211.42 (1), 211.22 (1)
+  2026-01-30 | Hibrow Healthcare Private Limited | Kancheepuram District | FEI 3014930305
+      1 inspection with a 483, latest 2026-01-30; 21 CFR cited: 211.113 (1), 211.165 (1)
+  2025-12-17 | APL HEALTHCARE LIMITED | Tirupati | FEI 3011895410
+      1 inspection with a 483, latest 2025-12-17; 21 CFR cited: 211.22 (1), 211.67 (1), 211.198 (1), 211.165 (1)
+  2025-11-28 | Analytical Solutions | Maharashtra | FEI 3005658262
+      1 inspection with a 483, latest 2025-11-28; 21 CFR cited: 211.22 (1), 211.192 (1), 211.160 (1)
+  2025-11-18 | Mart Specialities Lab LLP | Medchal Malkajgiri | FEI 3018694293
+      1 inspection with a 483, latest 2025-11-18; 21 CFR cited: 211.160 (1)
+  2025-11-13 | Cdymax India Pharma Private Limited | Karnataka | FEI 3009882550
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2025-09-19 | Thurs Organics Private Limited | Ratnagiri | FEI 3027337476
+      1 inspection with a 483, latest 2025-09-19; 21 CFR cited: 211.22 (1), 211.188 (1)
+  2025-09-16 | Lupin Limited | Nagpur | FEI 3015392060
+      1 inspection with a 483, latest 2025-09-16; 21 CFR cited: 211.192 (1), 211.166 (1), 211.42 (1), 211.113 (1), 211.68 (1)
+  2025-09-12 | USV Private Limited | Takula Khed, Dist. Ratnagiri | FEI 3002977798
+      1 inspection with a 483, latest 2025-09-12; 21 CFR cited: 211.67 (1)
+  2025-09-05 | Ritsa Pharma Private Limited | Medchal | FEI 3025926685
+      1 inspection with a 483, latest 2025-09-05; 21 CFR cited: 211.84 (1)
+  2025-09-04 | Somerset Therapeutics Private Limited | Karnataka | FEI 3003821988
+      1 letter; violations cite 21 CFR 211.192, 211.42, 211.113; FD&C Act 501(a)(2)(B), 505(k)
+      1 inspection with a 483, latest 2022-04-04; 21 CFR cited: 211.22 (1), 211.113 (1), 211.192 (1), 211.42 (1)
+  2025-08-29 | Kothari Phytochemicals International | Madurai | FEI 3002807411
+      1 inspection with a 483, latest 2025-08-29; 21 CFR cited: 211.68 (1)
+  2025-08-27 | Amneal Pharmaceuticals, LLC | Gujarat | FEI 3018907202
+      1 letter; violations cite 21 CFR 211.192, 211.160; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2025-08-20 | Hikal Limited | Karnataka | FEI 3003560263
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2025-07-25 | Colgate-Palmolive India Ltd. | Maharashtra | FEI 3004698222
+      1 inspection with a 483, latest 2025-07-25; 21 CFR cited: 211.166 (1)
+  2025-07-23 | Shiva Analyticals Private Limited | Karnataka | FEI 3006192929
+      1 letter; violations cite 21 CFR 211.192, 211.22; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2025-01-24; 21 CFR cited: 211.22 (1), 211.198 (1), 211.192 (1), 211.160 (1)
+  2025-07-17 | Lupin Limited | Madhya Pradesh | FEI 3009107538
+      1 inspection with a 483, latest 2025-07-17; 21 CFR cited: 211.110 (1), 211.84 (1), 211.192 (1)
+  2025-07-17 | Lupin Limited | Madhya Pradesh | FEI 3007549629
+      1 inspection with a 483, latest 2025-07-17; 21 CFR cited: 211.113 (1), 211.110 (1), 211.192 (1), 211.42 (1)
+  2025-07-11 | Glenmark Pharmaceuticals Limited | Madhya Pradesh | FEI 3008565058
+      1 letter; violations cite 21 CFR 211.192, 211.166, 211.160; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2025-02-14; 21 CFR cited: 211.192 (1), 211.22 (1), 211.42 (1), 211.67 (1), 211.165 (1)
+  2025-06-27 | Sri Krishna Pharmaceuticals Limited | Telangana | FEI 3005280525
+      2 inspections with a 483, latest 2025-06-27; 21 CFR cited: 211.198 (2), 211.192 (2), 211.67 (2), 211.100 (2), 211.84 (1)
+  2025-06-19 | Natco Pharma Limited | Telangana | FEI 3004540906
+      1 letter; violations cite 21 CFR 211.67, 211.192; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2025-06-19; 21 CFR cited: 211.192 (1), 211.22 (1), 211.42 (1), 211.113 (1), 211.67 (1)
+  2025-06-13 | Sun Pharmaceutical Industries Ltd. | Gujarat | FEI 3002809586
+      1 letter; violations cite 21 CFR 211.113, 211.42, 211.63, 211.192, 211.67; FD&C Act 501(a)(2)(B), 801(a)(3)
+      2 inspections with a 483, latest 2025-06-13; 21 CFR cited: 211.192 (2), 211.63 (2), 211.160 (2), 211.113 (2), 211.67 (2)
+  2025-06-12 | Kenil Healthcare Private Limited | Gujarat | FEI 3022380309
+      1 letter; violations cite 21 CFR 211.67, 211.42, 211.22, 211.100, 211.166; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2025-06-11 | Microtrol Sterilisation Services Pvt. Ltd. | Karnataka | FEI 3009609358
+      1 inspection with a 483, latest 2025-06-11; 21 CFR cited: 211.68 (1), 211.142 (1), 211.160 (1)
+  2025-06-04 | Perfomics Analytical Labs LLP | Telangana | FEI 3011823550
+      1 inspection with a 483, latest 2025-06-04; 21 CFR cited: 211.22 (1), 211.198 (1)
+  2025-05-30 | Micro Labs Limited | Verna | FEI 3005210225
+      1 inspection with a 483, latest 2025-05-30; 21 CFR cited: 211.110 (1), 211.192 (1)
+  2025-05-16 | INTERVEIN RESEARCH LABS PRIVATE LIMITED | Gujarat | FEI 3009857729
+      1 inspection with a 483, latest 2025-05-16; 21 CFR cited: 211.22 (1), 211.68 (1), 211.142 (1)
+  2025-05-09 | MSN Laboratories Private Limited | Patancheru (Mandal), Sangareddy District | FEI 3005075182
+      1 inspection with a 483, latest 2025-05-09; 21 CFR cited: 211.68 (1), 211.160 (1)
+  2025-04-16 | Mentha & Allied Products Private Ltd. | Uttar Pradesh | FEI 3004293613
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 501(b)
+  2025-04-11 | Blossom Pharmaceuticals | Goa | FEI 3010806039
+      1 inspection with a 483, latest 2025-04-11; 21 CFR cited: 211.22 (1), 211.42 (1), 211.160 (1), 211.67 (1), 211.100 (1)
+  2025-03-28 | ONESOURCE SPECIALTY PHARMA LIMITED | Karnataka | FEI 3017501030
+      1 inspection with a 483, latest 2025-03-28; 21 CFR cited: 211.113 (1), 211.42 (1), 211.100 (1)
+  2025-03-27 | Enaltec Labs Private Limited | Kalyan | FEI 3006599894
+      1 inspection with a 483, latest 2025-03-27; 21 CFR cited: 211.63 (1)
+  2025-03-05 | Macsen Drugs | Rajasthan | FEI 3015794560
+      1 letter; violations cite FD&C Act 501(a)(2)(B)
+  2025-03-05 | Aspen Biopharma Labs Private Limited | Telangana | FEI 3012796281
+      1 letter; violations cite FD&C Act 501(a)(2)(B)
+  2025-02-26 | Granules India Limited | Telangana | FEI 3004097901
+      1 letter; violations cite 21 CFR 211.67, 211.58, 211.68; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2025-02-21 | Medgel Private Limited | Madhya Pradesh | FEI 3010165392
+      1 letter; violations cite 21 CFR 211.192, 211.22, 211.84; FD&C Act 501(a)(2)(B), 801(a)(3)
+      2 inspections with a 483, latest 2025-02-21; 21 CFR cited: 211.192 (2), 211.22 (2), 211.160 (2), 211.46 (2), 211.67 (1)
+  2025-02-20 | Sitec Labs Limited | Maharashtra | FEI 3008763840
+      1 inspection with a 483, latest 2025-02-20; 21 CFR cited: 211.22 (1), 211.192 (1)
+  2025-02-19 | JANSAT LABS PRIVATE LIMITED | Telangana | FEI 3017524864
+      1 inspection with a 483, latest 2025-02-19; 21 CFR cited: 211.22 (1)
+  2025-02-14 | Softgel Healthcare Private Limited | Pudupakkam, Kancheepuram | FEI 3006381009
+      1 inspection with a 483, latest 2025-02-14; 21 CFR cited: 211.22 (1), 211.68 (1), 211.192 (1)
+  2025-02-07 | Micro Labs Limited | Karnataka | FEI 3004495158
+      1 inspection with a 483, latest 2025-02-07; 21 CFR cited: 211.22 (1), 211.67 (1), 211.160 (1)
+  2025-02-07 | AET Laboratories Private Limited | Sangareddy | FEI 3015218020
+      1 inspection with a 483, latest 2025-02-07; 21 CFR cited: 211.67 (1)
+  2025-02-07 | VKT Pharma Private Limited | Srikakulam | FEI 3013791804
+      1 inspection with a 483, latest 2025-02-07; 21 CFR cited: 211.22 (1)
+  2025-02-05 | Jagsonpal Pharmaceuticals Limited | Rajasthan | FEI 3004153045
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 510(j)
+  2025-02-05 | Pious Laboratories Private Limited | Rangwasa | FEI 3015348439
+      1 inspection with a 483, latest 2025-02-05; 21 CFR cited: 211.22 (1), 211.160 (1)
+  2025-01-29 | ALS Testing Services India Private Ltd. | Karnataka | FEI 3015345916
+      1 inspection with a 483, latest 2025-01-29; 21 CFR cited: 211.192 (1), 211.160 (1)
+  2025-01-29 | CHEMOTEST LABORATORY | Maharashtra | FEI 3020879673
+      1 inspection with a 483, latest 2025-01-29; 21 CFR cited: 211.22 (1), 211.68 (1)
+  2025-01-16 | Global Calcium Pvt. Limited | Tamil Nadu | FEI 3004094136
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2024-12-20 | Healwell Homeo Private Limited | Gujarat | FEI 3028192440
+      1 inspection with a 483, latest 2024-12-20; 21 CFR cited: 211.63 (1), 211.188 (1), 211.84 (1), 211.56 (1), 211.22 (1)
+  2024-12-19 | Viatris, Inc. | Madhya Pradesh | FEI 3010453141
+      1 letter; violations cite 21 CFR 211.22, 211.192; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2024-12-18 | Bhargava Phytolab Private Limited | Rajasthan | FEI 3012809762
+      1 letter; violations cite 21 CFR 211.100, 211.113; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2024-07-26; 21 CFR cited: 211.192 (1), 211.188 (1), 211.84 (1), 211.22 (1), 211.67 (1)
+  2024-12-17 | Akron Formulations India Private Limited | Telangana | FEI 3017000602
+      1 letter; violations cite 21 CFR 211.22, 211.160; FD&C Act 704(a)(4), 501(a)(2)(B)
+  2024-12-16 | Indoco Remedies Limited | Goa | FEI 3005124189
+      1 letter; violations cite 21 CFR 211.160, 211.113, 211.42, 211.192, 211.22; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2023-02-28; 21 CFR cited: 211.42 (1), 211.113 (1), 211.160 (1)
+  2024-12-06 | Yash Pharma Laboratories Pvt. Ltd. | Roorkee | FEI 3012020703
+      1 inspection with a 483, latest 2024-12-06; 21 CFR cited: 211.22 (1), 211.68 (1)
+  2024-12-03 | Micro Orgo Chem | Gujarat | FEI 3004513977
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2024-11-29 | SAVVY CARE & COSMETICS PVT. LTD. | Maharashtra | FEI 3030219467
+      1 inspection with a 483, latest 2024-11-29; 21 CFR cited: 211.142 (1), 211.68 (1), 211.67 (1), 211.100 (1), 211.194 (1)
+  2024-11-29 | Bajaj Nutraceuticals | Bhagwanpur | FEI 3015077059
+      1 inspection with a 483, latest 2024-11-29; 21 CFR cited: 211.22 (1)
+  2024-11-22 | Alembic Pharmaceuticals Limited | Gujarat | FEI 3016088083
+      1 inspection with a 483, latest 2024-11-22; 21 CFR cited: 211.110 (1), 211.67 (1), 211.165 (1), 211.68 (1)
+  2024-11-22 | Finecure Pharmaceuticals Limited | Gujarat | FEI 3020233232
+      1 inspection with a 483, latest 2024-11-22; 21 CFR cited: 211.166 (1)
+  2024-11-22 | SAB Herbals and Nutraceuticals | Udham Singh Nagar | FEI 3012863613
+      1 inspection with a 483, latest 2024-11-22; 21 CFR cited: 211.22 (1), 211.84 (1), 211.160 (1)
+  2024-11-15 | Valens Molecules Private Limited | Telangana | FEI 3003802255
+      1 inspection with a 483, latest 2024-11-15; 21 CFR cited: 211.68 (1)
+  2024-11-15 | Vitaegiss Wellness Private Limited | Gujarat | FEI 3022364016
+      1 inspection with a 483, latest 2024-11-15; 21 CFR cited: 211.68 (1)
+  2024-11-15 | Itrace Pharmaceutical Solutions Private Li | Maharashtra | FEI 3018238790
+      1 inspection with a 483, latest 2024-11-15; 21 CFR cited: 211.63 (1)
+  2024-11-12 | Brooks Steriscience Limited | Gujarat | FEI 3018899465
+      1 inspection with a 483, latest 2024-11-12; 21 CFR cited: 211.42 (1), 211.113 (1), 211.100 (1)
+  2024-11-06 | Unexo Lifesciences, Private Limited | Delhi | FEI 3013514280
+      1 letter; violations cite 21 CFR 211.22, 211.188, 211.68, 211.67; FD&C Act 501(a)(2)(B), 501(j)
+  2024-10-30 | Shilpa Medicare Limited | Karnataka | FEI 3018694237
+      1 inspection with a 483, latest 2024-10-30; 21 CFR cited: 211.68 (1), 211.186 (1), 211.192 (1)
+  2024-09-27 | Midas-Care Pharmaceuticals Pvt. Ltd. | Maharashtra | FEI 3007542588
+      1 inspection with a 483, latest 2024-09-27; 21 CFR cited: 211.22 (1), 211.67 (1)
+  2024-09-27 | Phoenix Innovative Healthcare Manufacturer | Maharashtra | FEI 3010408344
+      1 inspection with a 483, latest 2024-09-27; 21 CFR cited: 211.192 (1), 211.63 (1), 211.103 (1), 211.170 (1), 211.160 (1)
+  2024-09-13 | InstaPill Private Limited | Kanakapura Taluk, Ramanagara | FEI 3014463103
+      1 inspection with a 483, latest 2024-09-13; 21 CFR cited: 211.192 (1), 211.166 (1), 211.22 (1), 211.110 (1), 211.25 (1)
+  2024-08-27 | Felix Generics Private Limited | Dhar | FEI 3014281041
+      2 inspections with a 483, latest 2024-08-27; 21 CFR cited: 211.192 (1), 211.22 (1), 211.160 (1), 211.67 (1), 211.100 (1)
+  2024-08-23 | Macleods Pharmaceuticals Limited | Madhya Pradesh | FEI 3018011011
+      1 inspection with a 483, latest 2024-08-23; 21 CFR cited: 211.22 (1), 211.198 (1), 211.192 (1)
+  2024-07-25 | Gland Pharma Limited | Telangana | FEI 3002647489
+      2 inspections with a 483, latest 2024-07-25; 21 CFR cited: 211.22 (1), 211.180 (1), 211.194 (1)
+  2024-07-19 | Edward Food Research & Analysis Centre Lim | Kolkata | FEI 3011256052
+      1 inspection with a 483, latest 2024-07-19; 21 CFR cited: 211.192 (1), 211.160 (1), 211.194 (1)
+  2024-07-17 | Asphar Research Labs Private Limited | Telangana | FEI 3015069609
+      1 inspection with a 483, latest 2024-07-17; 21 CFR cited: 211.22 (1)
+  2024-07-15 | Unichem Laboratories Limited | Pilerne Bardez | FEI 3005497507
+      1 inspection with a 483, latest 2024-07-15; 21 CFR cited: 211.22 (1), 211.68 (1), 211.192 (1), 211.100 (1)
+  2024-07-12 | Cohance Lifesciences Limited | Rangareddy District | FEI 3019037664
+      1 inspection with a 483, latest 2024-07-12; 21 CFR cited: 211.68 (1), 211.180 (1)
+  2024-07-05 | Pharmaffiliates Analytics & Synthetics Pvt | Panchkula | FEI 3008465427
+      1 inspection with a 483, latest 2024-07-05; 21 CFR cited: 211.22 (1), 211.160 (1)
+  2024-07-02 | Sandoz Private Limited | Maharashtra | FEI 3004944629
+      1 inspection with a 483, latest 2024-07-02; 21 CFR cited: 211.113 (1)
+  2024-06-21 | Cipla Limited | Salcette | FEI 3004081307
+      2 inspections with a 483, latest 2024-06-21; 21 CFR cited: 211.22 (2), 211.42 (2), 211.68 (2), 211.192 (1), 211.165 (1)
+  2024-06-14 | Ocean Healthcare Pvt Ltd | Chengalpattu District | FEI 3015621300
+      1 inspection with a 483, latest 2024-06-14; 21 CFR cited: 211.22 (1), 211.198 (1), 211.84 (1)
+  2024-05-24 | Apitoria Research Centre (A Division of Ap | Sangareddy | FEI 3008765247
+      1 inspection with a 483, latest 2024-05-24; 21 CFR cited: 211.68 (1)
+  2024-05-21 | Zenara Pharma Private Ltd | Telangana | FEI 3005485158
+      1 inspection with a 483, latest 2024-05-21; 21 CFR cited: 211.63 (1), 211.68 (1), 211.192 (1), 211.100 (1)
+  2024-05-17 | Dr. Reddy's Laboratories Ltd. | Andhra Pradesh | FEI 3006549835
+      1 inspection with a 483, latest 2024-05-17; 21 CFR cited: 211.113 (1), 211.67 (1)
+  2024-05-03 | EUGIA Pharma Specialities Limited | Riico Industrial Area | FEI 3009883410
+      1 inspection with a 483, latest 2024-05-03; 21 CFR cited: 211.113 (1), 211.42 (1), 211.192 (1), 211.100 (1)
+  2024-04-23 | Zydus Lifesciences Limited | Jarod | FEI 3013712903
+      1 inspection with a 483, latest 2024-04-23; 21 CFR cited: 211.192 (1), 211.68 (1), 211.42 (1), 211.160 (1), 211.113 (1)
+  2024-04-05 | Strides Pharma Private Limited | Chengalpattu | FEI 3005151016
+      1 inspection with a 483, latest 2024-04-05; 21 CFR cited: 211.188 (1), 211.180 (1)
+  2024-03-30 | MMC HEALTHCARE LTD. | Tamil Nadu | FEI 3014773352
+      1 inspection with a 483, latest 2024-03-30; 21 CFR cited: 211.192 (1), 211.103 (1), 211.188 (1), 211.22 (1), 211.160 (1)
+  2024-03-29 | Umedica Laboratories Pvt. Ltd. | Gujarat | FEI 3008460260
+      1 inspection with a 483, latest 2024-03-29; 21 CFR cited: 211.22 (1)
+  2024-03-28 | Kilitch Healthcare India Limited | Maharashtra | FEI 3011853060
+      1 letter; violations cite 21 CFR 211.113, 211.194, 211.42, 211.22, 211.166; FD&C Act 501(a)(2)(B), 501(a)(2)(A)
+      1 inspection with a 483, latest 2023-10-20; 21 CFR cited: 211.192 (1), 211.166 (1), 211.188 (1), 211.84 (1), 211.56 (1)
+  2024-03-27 | Zydus Lifesciences Limited | Matoda | FEI 3007621329
+      1 inspection with a 483, latest 2024-03-27; 21 CFR cited: 211.42 (1), 211.67 (1), 211.113 (1), 211.58 (1)
+  2024-03-14 | First Time US Pharmaceuticals (India) Pvt  | Maharashtra | FEI 3011103533
+      1 inspection with a 483, latest 2024-03-14; 21 CFR cited: 211.160 (1)
+  2024-03-08 | Lucid Laboratories Private Limited | Telangana | FEI 3009883190
+      1 inspection with a 483, latest 2024-03-08; 21 CFR cited: 211.22 (1)
+  2024-03-08 | Alembic Pharmaceuticals Limited | Panchmahal | FEI 3014866088
+      1 inspection with a 483, latest 2024-03-08; 21 CFR cited: 211.142 (1), 211.180 (1), 211.192 (1), 211.160 (1)
+  2024-02-29 | Shriram Institute for Industrial Research | Delhi | FEI 3002808145
+      1 inspection with a 483, latest 2024-02-29; 21 CFR cited: 211.192 (1), 211.22 (1), 211.160 (1), 211.25 (1), 211.194 (1)
+  2024-02-03 | AIRIS PHARMA PRIVATE LIMITED | Telangana | FEI 3012071812
+      1 inspection with a 483, latest 2024-02-03; 21 CFR cited: 211.22 (1)
+  2024-02-01 | Madhu Instruments Private Limited | Delhi | FEI 3007317099
+      1 letter; violations cite FD&C Act 501(a)(2)(A)
+  2024-01-19 | Brassica Pharma Private Ltd | Maharashtra | FEI 3014129013
+      1 inspection with a 483, latest 2024-01-19; 21 CFR cited: 211.188 (1), 211.42 (1), 211.28 (1), 211.160 (1), 211.113 (1)
+  2023-12-19 | MICROTROL STERILISATION SERVICES PRIVATE L | Gurgaon | FEI 3007101934
+      1 inspection with a 483, latest 2023-12-19; 21 CFR cited: 211.63 (1), 211.22 (1), 211.100 (1), 211.160 (1)
+  2023-12-15 | Patcos Cosmetics Pvt. Ltd. | Maharashtra | FEI 3009250196
+      1 letter; violations cite 21 CFR 211.84, 211.22; FD&C Act 704(a)(4), 501(a)(2)(B)
+      1 inspection with a 483, latest 2023-03-24; 21 CFR cited: 211.22 (1), 211.25 (1), 211.160 (1)
+  2023-12-08 | PAR Formulations Private Limited | Maharashtra | FEI 3014425346
+      1 inspection with a 483, latest 2023-12-08; 21 CFR cited: 211.22 (1), 211.68 (1), 211.165 (1), 211.25 (1)
+  2023-11-21 | Intas Pharmaceuticals Limited | Gujarat | FEI 3003157498
+      1 letter; violations cite 21 CFR 211.22, 211.192, 211.100, 211.113; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2023-11-17 | Cipla Limited | Madhya Pradesh | FEI 3008581988
+      1 letter; violations cite 21 CFR 211.192, 211.113, 211.22; FD&C Act 501(a)(2)(B), 505(k)
+  2023-10-27 | Dr. Reddy's Laboratories Ltd. | Medchal-Malkajgiri District | FEI 3002949099
+      1 inspection with a 483, latest 2023-10-27; 21 CFR cited: 211.198 (1), 211.192 (1), 211.68 (1), 211.22 (1), 211.160 (1)
+  2023-10-20 | Macleods Pharmaceuticals Limited | Himachal Pradesh | FEI 3007517881
+      1 inspection with a 483, latest 2023-10-20; 21 CFR cited: 211.67 (1), 211.192 (1), 211.166 (1), 211.110 (1), 211.160 (1)
+  2023-10-12 | Panacea Biotec Pharma Limited | Malpur | FEI 3007187282
+      1 inspection with a 483, latest 2023-10-12; 21 CFR cited: 211.192 (1), 211.63 (1), 211.22 (1), 211.42 (1), 211.160 (1)
+  2023-10-10 | Fresenius Kabi Oncology Limited | Himachal Pradesh | FEI 3006210232
+      1 inspection with a 483, latest 2023-10-10; 21 CFR cited: 211.192 (1), 211.188 (1), 211.22 (1), 211.42 (1), 211.160 (1)
+  2023-09-29 | Aurobindo Pharma Limited | Sangareddy | FEI 3004021263
+      1 inspection with a 483, latest 2023-09-29; 21 CFR cited: 211.110 (1)
+  2023-09-08 | OrBion Pharmaceuticals Private Limited | Tamil Nadu | FEI 3004540907
+      1 inspection with a 483, latest 2023-09-08; 21 CFR cited: 211.63 (1), 211.100 (1), 211.160 (1)
+  2023-08-29 | Cronus Pharma Specialities India Pvt Ltd | Telangana | FEI 3015283219
+      3 inspections with a 483, latest 2023-08-29; 21 CFR cited: 211.22 (2), 211.113 (2), 211.68 (1), 211.192 (1), 211.46 (1)
+  2023-08-04 | Marksans Pharma Limited | Verna | FEI 3006230648
+      1 inspection with a 483, latest 2023-08-04; 21 CFR cited: 310.305 (1), 314.80 (1)
+  2023-08-03 | Suhan Aerosol | Maharashtra | FEI 3016067439
+      1 letter; violations cite 21 CFR 211.84, 211.22; FD&C Act 704(a)(4), 501(a)(2)(B)
+  2023-08-03 | Orchid Lifesciences | Gujarat | FEI 3015154915
+      1 letter; violations cite 21 CFR 211.84, 211.22; FD&C Act 704(a)(4), 501(a)(2)(B)
+  2023-07-28 | Intas Pharmaceuticals Limited | Gujarat | FEI 3004011473
+      1 letter; violations cite 21 CFR 211.22, 211.194, 211.160, 211.100, 211.165; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2022-12-02; 21 CFR cited: 211.192 (1), 211.166 (1), 211.22 (1), 211.42 (1), 211.160 (1)
+  2023-07-25 | Baxter Healthcare Corporation | Gujarat | FEI 3004610460
+      1 letter; violations cite 21 CFR 211.192, 211.67, 211.100, 211.63; FD&C Act 501(a)(2)(B), 801(a)(3)
+      1 inspection with a 483, latest 2023-01-27; 21 CFR cited: 211.186 (1), 211.192 (1), 211.63 (1), 211.188 (1), 211.160 (1)
+  2023-07-25 | Centaur Pharmaceuticals Private Ltd. | Maharashtra | FEI 3008861619
+      1 letter; violations cite 21 CFR 211.67, 211.22; FD&C Act 501(a)(2)(B), 801(a)(3)
+  2023-07-21 | Hetero Labs Limited - Unit III | Telangana | FEI 3005406526
+      1 inspection with a 483, latest 2023-07-21; 21 CFR cited: 211.192 (1), 211.194 (1)
+  2023-07-21 | Aurobindo Pharma Ltd | Medchal | FEI 3004021229
+      1 inspection with a 483, latest 2023-07-21; 21 CFR cited: 211.67 (1), 211.56 (1), 211.160 (1)
+  2023-07-13 | Sun Pharmaceutical Medicare Limited | Halol | FEI 3002957541
+      1 inspection with a 483, latest 2023-07-13; 21 CFR cited: 211.192 (1)
+  2023-07-11 | Lupin Limited | Nagpur | FEI 3009843207
+      1 inspection with a 483, latest 2023-07-11; 21 CFR cited: 211.194 (1)
+  2023-06-05 | Centaur Pharmaceuticals Private Ltd. | Maharashtra | FEI 3003973520
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2023-05-26 | Macleods Pharmaceuticals Limited | Daman | FEI 3006363714
+      1 inspection with a 483, latest 2023-05-26; 21 CFR cited: 211.63 (1)
+  2023-05-25 | Torrent Pharmaceuticals Limited | Bharuch | FEI 3010228235
+      1 inspection with a 483, latest 2023-05-25; 21 CFR cited: 211.68 (1), 211.192 (1)
+  2023-04-10 | Champaklal Maganlal Homeo Pharmacy Private | Gujarat | FEI 3018725547
+      1 letter; violations cite 21 CFR 211.84; FD&C Act 704(a)(4), 501(a)(2)(B)
+  2023-03-24 | Alembic Pharmaceuticals Limited | Gujarat | FEI 3015685305
+      1 inspection with a 483, latest 2023-03-24; 21 CFR cited: 211.22 (1), 211.192 (1)
+  2023-03-17 | CONCORD BIOTECH LIMITED | Gujarat | FEI 3012520698
+      1 inspection with a 483, latest 2023-03-17; 21 CFR cited: 211.22 (1), 211.192 (1)
+  2023-03-17 | Intermed Laboratories Private Limited | Tamil Nadu | FEI 3005202412
+      1 inspection with a 483, latest 2023-03-17; 21 CFR cited: 211.192 (1), 211.188 (1), 211.110 (1), 211.122 (1), 211.165 (1)
+  2023-03-17 | Jell Pharmaceuticals Pvt. Ltd. | Dadra and Nagar Haveli and Daman and Diu | FEI 3005205440
+      1 inspection with a 483, latest 2023-03-17; 21 CFR cited: 211.22 (1)
+  2023-03-14 | Immacule Lifesciences Private Limited | Nalagarh | FEI 3014210753
+      1 inspection with a 483, latest 2023-03-14; 21 CFR cited: 211.22 (1), 211.113 (1)
+  2023-03-10 | Shilpa Medicare Limited | Telangana | FEI 3019773458
+      1 inspection with a 483, latest 2023-03-10; 21 CFR cited: 211.160 (1)
+  2023-03-10 | Ceph Lifesciences Private Limited | Himachal Pradesh | FEI 3008932049
+      1 inspection with a 483, latest 2023-03-10; 21 CFR cited: 211.192 (1), 211.42 (1), 211.113 (1), 211.67 (1), 211.25 (1)
+  2023-02-24 | Strides Pharma Science Limited | Puducherry | FEI 3012448465
+      1 inspection with a 483, latest 2023-02-24; 21 CFR cited: 211.192 (1), 211.186 (1), 211.68 (1), 211.22 (1), 211.67 (1)
+  2023-01-27 | Rubicon Research Limited | Maharashtra | FEI 3008252295
+      1 inspection with a 483, latest 2023-01-27; 21 CFR cited: 211.110 (1), 211.192 (1)
+  2023-01-20 | Anicare Pharmaceuticals Pvt Ltd. | Maharashtra | FEI 3007450508
+      1 inspection with a 483, latest 2023-01-20; 21 CFR cited: 211.142 (1), 211.192 (1), 211.68 (1), 211.22 (1), 211.42 (1)
+  2023-01-20 | Indoco Remedies Limited (Plant I) | Verna | FEI 3006644152
+      1 inspection with a 483, latest 2023-01-20; 21 CFR cited: 211.67 (1), 211.192 (1), 211.166 (1), 211.22 (1), 211.160 (1)
+  2023-01-16 | Elysium Pharmaceuticals Limited | Gujarat | FEI 3005183272
+      1 inspection with a 483, latest 2023-01-16; 21 CFR cited: 211.188 (1), 211.160 (1), 211.67 (1), 211.48 (1), 211.194 (1)
+  2022-12-07 | Centrient Pharmaceuticals India Private Li | Punjab | FEI 3004497364
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2022-10-18 | Pfizer Healthcare India Private Limited | Andhra Pradesh | FEI 3008316085
+      1 inspection with a 483, latest 2022-10-18; 21 CFR cited: 211.63 (1)
+  2022-09-29 | Makson Health Care Private Ltd. | Annaram | FEI 3006744199
+      1 inspection with a 483, latest 2022-09-29; 21 CFR cited: 211.198 (1), 211.22 (1), 211.42 (1), 211.80 (1), 211.160 (1)
+  2022-09-28 | Torrent Pharmaceuticals Limited | Indrad | FEI 3005029956
+      1 inspection with a 483, latest 2022-09-28; 21 CFR cited: 211.67 (1), 211.198 (1), 211.192 (1)
+  2022-08-19 | USV Private Limited | Govandi | FEI 3003255171
+      1 inspection with a 483, latest 2022-08-19; 21 CFR cited: 314.80 (1)
+  2022-08-12 | Sun Pharmaceutical Industries Limited | Mohali | FEI 3002807979
+      1 inspection with a 483, latest 2022-08-12; 21 CFR cited: 211.192 (1), 211.80 (1), 211.160 (1), 211.100 (1), 211.194 (1)
+  2022-08-12 | Hetero Labs Limited (Unit V) | Mahabubnagar | FEI 3008307735
+      1 inspection with a 483, latest 2022-08-12; 21 CFR cited: 211.198 (1), 211.68 (1), 211.22 (1), 211.67 (1), 314.81 (1)
+  2022-08-05 | Zydus Lifesciences Limited | Gujarat | FEI 3002984011
+      1 inspection with a 483, latest 2022-08-05; 21 CFR cited: 211.111 (1), 211.80 (1), 211.192 (1), 211.100 (1)
+  2022-08-01 | Jubilant Generics Limited | Roorkee | FEI 3006895982
+      1 inspection with a 483, latest 2022-08-01; 21 CFR cited: 211.22 (1), 211.188 (1), 211.192 (1), 211.160 (1)
+  2022-06-22 | Glenmark Pharmaceuticals Limited | Solan | FEI 3005757050
+      1 inspection with a 483, latest 2022-06-22; 21 CFR cited: 211.192 (1), 211.68 (1), 211.22 (1), 211.67 (1), 314.81 (1)
+  2022-05-27 | Mylan Laboratories Limited | Karnataka | FEI 3007512701
+      1 inspection with a 483, latest 2022-05-27; 21 CFR cited: 211.160 (1)
+  2022-05-20 | Glenmark Pharmaceuticals Limited | Colvale | FEI 3004672766
+      1 inspection with a 483, latest 2022-05-20; 21 CFR cited: 211.192 (1), 211.63 (1), 211.188 (1), 211.160 (1), 211.100 (1)
+  2022-05-10 | Aurobindo Pharma Limited | Jedcherla Mandal, Mahabubnagar | FEI 3007373532
+      1 inspection with a 483, latest 2022-05-10; 21 CFR cited: 211.192 (1), 211.166 (1), 211.63 (1), 211.188 (1), 211.68 (1)
+  2022-02-02 | Indiana Chem-Port | Gujarat | FEI 3005564386
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 510(i)(1)
+  2022-01-12 | Aurobindo Pharmaceutical Limited | Telangana | FEI 3004021253
+      1 letter; violations cite FD&C Act 501(a)(2)(B), 801(a)(3)
+  2021-09-17 | Mylan Laboratories Limited | Tamil Nadu | FEI 3008255419
+      1 inspection with a 483, latest 2021-09-17; 21 CFR cited: 211.113 (1), 211.42 (1), 211.46 (1), 211.25 (1)
+  2021-05-13 | Biotek India | Gujarat | FEI 3015394334
+      1 letter; violations cite 21 CFR 211.165, 211.84, 211.166; FD&C Act 704(a)(4), 501(a)(2)(B)
