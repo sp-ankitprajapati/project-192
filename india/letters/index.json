@@ -1,5 +1,42 @@
 [
   {
+    "file": "alkem-laboratories-limited-736113-11182026.html",
+    "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/alkem-laboratories-limited-736113-11182026",
+    "fetched_at": "2026-11-25T14:33:04+00:00",
+    "marcs_cms": "736113",
+    "fei_numbers": [
+      "3006370524"
+    ],
+    "country": "India",
+    "indian_state": "Dadra and Nagar Haveli and Daman and Diu",
+    "cfr_sections": [
+      "211.192",
+      "211.100",
+      "211.67",
+      "211.34"
+    ],
+    "cfr_citations": [
+      "211.192",
+      "211.100(a)",
+      "211.67(b)",
+      "211.34"
+    ],
+    "ich_references": [],
+    "text_chars": 23298,
+    "site_fei": null,
+    "site_address": null,
+    "place_source": "recipient address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.192",
+      "211.100",
+      "211.67"
+    ]
+  },
+  {
     "file": "usv-private-limited-735938-11022026.html",
     "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/usv-private-limited-735938-11022026",
     "fetched_at": "2026-11-11T11:57:31+00:00",
@@ -260,32 +297,6 @@
     ]
   },
   {
-    "file": "shimoga-chemicals-727904-07132026.html",
-    "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/shimoga-chemicals-727904-07132026",
-    "fetched_at": "2026-11-06T06:43:45+00:00",
-    "marcs_cms": "727904",
-    "fei_numbers": [
-      "3033881432"
-    ],
-    "country": "India",
-    "indian_state": "Maharashtra",
-    "cfr_sections": [],
-    "cfr_citations": [],
-    "ich_references": [
-      "Q10",
-      "Q7"
-    ],
-    "text_chars": 25027,
-    "site_fei": "3033881432",
-    "site_address": "W57A, MIDC, Kupwad, Sangli, Maharashtra, 416436, India",
-    "place_source": "site address",
-    "act_sections": [
-      "501(a)(2)(B)",
-      "801(a)(3)"
-    ],
-    "violation_sections": []
-  },
-  {
     "file": "biomylz-pvt-ltd-729483-07132026.html",
     "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/biomylz-pvt-ltd-729483-07132026",
     "fetched_at": "2026-11-06T06:44:14+00:00",
@@ -335,6 +346,32 @@
     ]
   },
   {
+    "file": "shimoga-chemicals-727904-07132026.html",
+    "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/shimoga-chemicals-727904-07132026",
+    "fetched_at": "2026-11-06T06:43:45+00:00",
+    "marcs_cms": "727904",
+    "fei_numbers": [
+      "3033881432"
+    ],
+    "country": "India",
+    "indian_state": "Maharashtra",
+    "cfr_sections": [],
+    "cfr_citations": [],
+    "ich_references": [
+      "Q10",
+      "Q7"
+    ],
+    "text_chars": 25027,
+    "site_fei": "3033881432",
+    "site_address": "W57A, MIDC, Kupwad, Sangli, Maharashtra, 416436, India",
+    "place_source": "site address",
+    "act_sections": [
+      "501(a)(2)(B)",
+      "801(a)(3)"
+    ],
+    "violation_sections": []
+  },
+  {
     "file": "wizcure-pharmaa-private-limited-726378-06242026.html",
     "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/wizcure-pharmaa-private-limited-726378-06242026",
     "fetched_at": "2026-11-06T06:44:44+00:00",
@@ -372,6 +409,46 @@
       "211.42",
       "211.113",
       "211.67"
+    ]
+  },
+  {
+    "file": "gopaldas-visram-co-ltd-721755-06022026.html",
+    "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/gopaldas-visram-co-ltd-721755-06022026",
+    "fetched_at": "2026-11-06T06:46:14+00:00",
+    "marcs_cms": "721755",
+    "fei_numbers": [
+      "3009565091"
+    ],
+    "country": "India",
+    "indian_state": "Maharashtra",
+    "cfr_sections": [
+      "211.22",
+      "211.192",
+      "211.160",
+      "211.84"
+    ],
+    "cfr_citations": [
+      "211.22",
+      "211.192",
+      "211.160(b)",
+      "211.84(d)",
+      "211.84(e)"
+    ],
+    "ich_references": [],
+    "text_chars": 14876,
+    "site_fei": "3009565091",
+    "site_address": "Plot No. A /327, TTC Industrial Area, M.I.D.C., Mahape, Navi Mumbai, Maharashtra",
+    "place_source": "site address",
+    "act_sections": [
+      "704(a)(4)",
+      "501(a)(2)(B)",
+      "501(b)",
+      "801(a)(3)"
+    ],
+    "violation_sections": [
+      "211.22",
+      "211.192",
+      "211.84"
     ]
   },
   {
@@ -444,46 +521,6 @@
     "violation_sections": [
       "211.84",
       "211.22"
-    ]
-  },
-  {
-    "file": "gopaldas-visram-co-ltd-721755-06022026.html",
-    "url": "https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/gopaldas-visram-co-ltd-721755-06022026",
-    "fetched_at": "2026-11-06T06:46:14+00:00",
-    "marcs_cms": "721755",
-    "fei_numbers": [
-      "3009565091"
-    ],
-    "country": "India",
-    "indian_state": "Maharashtra",
-    "cfr_sections": [
-      "211.22",
-      "211.192",
-      "211.160",
-      "211.84"
-    ],
-    "cfr_citations": [
-      "211.22",
-      "211.192",
-      "211.160(b)",
-      "211.84(d)",
-      "211.84(e)"
-    ],
-    "ich_references": [],
-    "text_chars": 14876,
-    "site_fei": "3009565091",
-    "site_address": "Plot No. A /327, TTC Industrial Area, M.I.D.C., Mahape, Navi Mumbai, Maharashtra",
-    "place_source": "site address",
-    "act_sections": [
-      "704(a)(4)",
-      "501(a)(2)(B)",
-      "501(b)",
-      "801(a)(3)"
-    ],
-    "violation_sections": [
-      "211.22",
-      "211.192",
-      "211.84"
     ]
   },
   {
