@@ -36,8 +36,9 @@ from p192.redpen.report import Report
 API_URL = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-haiku-4-5"
 KEY_ENV = "P192_ANTHROPIC_API_KEY"
-GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
+GEMINI_URL = GEMINI_BASE + "/models/{model}:generateContent"
+GEMINI_DEFAULT_MODEL = "gemini-flash-latest"  # Google's alias; pick_gemini_model() finds others
 GEMINI_KEY_ENV = "P192_GEMINI_API_KEY"
 PROVIDER_ENV = "P192_PROVIDER"
 MODEL_ENV = "P192_MODEL"
@@ -183,9 +184,54 @@ def gemini_transport(system: str, prompt: str, model: str) -> str:
                 return gemini_text(json.load(response))
         except urllib.error.HTTPError as err:
             if err.code not in (429, 503) or wait is None:
-                raise
+                detail = err.read().decode("utf-8", "replace")[:500]
+                raise RuntimeError(f"Gemini {model}: HTTP {err.code}: {detail}") from err
             time.sleep(wait)
     raise AssertionError("unreachable")
+
+
+_SKIP_MODEL_WORDS = ("tts", "image", "live", "audio", "embedding", "vision", "robotics")
+
+
+def gemini_candidates(models: list[dict]) -> list[str]:
+    """Flash text models that support generateContent, newest and full-size first."""
+    names = []
+    for m in models:
+        name = str(m.get("name", "")).removeprefix("models/")
+        if "generateContent" not in m.get("supportedGenerationMethods", []):
+            continue
+        if "flash" not in name or any(w in name for w in _SKIP_MODEL_WORDS):
+            continue
+        names.append(name)
+
+    def key(name: str) -> tuple:
+        version = tuple(int(x) for x in re.findall(r"\d+", name.split("-flash")[0]))
+        return ("latest" not in name, "lite" in name, "preview" in name, [-v for v in version])
+
+    return sorted(set(names), key=key)
+
+
+def pick_gemini_model(log=print) -> str:
+    """The first Gemini flash model this key can call, found by listing and trying them."""
+    key = os.environ.get(GEMINI_KEY_ENV)
+    if not key:
+        raise RuntimeError(f"Set {GEMINI_KEY_ENV}.")
+    request = urllib.request.Request(
+        GEMINI_BASE + "/models?pageSize=1000", headers={"x-goog-api-key": key}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        models = json.load(response).get("models", [])
+    candidates = gemini_candidates(models)
+    log(f"flash models for this key: {', '.join(candidates) or 'none'}")
+    for name in candidates:
+        try:
+            gemini_transport("Reply with an empty JSON array.", "[]", name)
+        except RuntimeError as err:
+            log(f"skip {name}: {str(err)[:160]}")
+            continue
+        log(f"using {name}")
+        return name
+    raise RuntimeError("no Gemini flash model answered with this key")
 
 
 def provider() -> str:
@@ -286,3 +332,13 @@ def read(
         return SecondReading(report.doc_id, model, (), (f"unreadable reply: {err}",))
     findings, rejected = validate(items, report)
     return SecondReading(report.doc_id, model, tuple(findings), tuple(rejected))
+
+
+if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:] == ["pick-gemini-model"]:
+        print(pick_gemini_model(log=lambda line: print(line, file=sys.stderr)))
+    else:
+        print("usage: python -m p192.redpen.second_reader pick-gemini-model", file=sys.stderr)
+        sys.exit(2)
