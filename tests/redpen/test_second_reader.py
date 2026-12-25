@@ -194,3 +194,25 @@ def test_gemini_candidates_prefer_newest_full_flash_text_models():
         "gemini-2.5-flash",
         "gemini-3.5-flash-lite",
     ]
+
+
+def test_gemini_transport_retries_after_timeout(monkeypatch):
+    import io
+    import urllib.request
+
+    from p192.redpen import second_reader as sr
+
+    calls = []
+
+    def flaky(request, timeout):
+        calls.append(timeout)
+        if len(calls) == 1:
+            raise TimeoutError("slow")
+        reply = {"candidates": [{"content": {"parts": [{"text": "[]"}]}}]}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setenv(sr.GEMINI_KEY_ENV, "k")
+    monkeypatch.setattr(urllib.request, "urlopen", flaky)
+    monkeypatch.setattr(sr.time, "sleep", lambda s: None)
+    assert sr.gemini_transport("s", "p", "m") == "[]"
+    assert calls == [sr.GEMINI_TIMEOUT_S, sr.GEMINI_TIMEOUT_S]
