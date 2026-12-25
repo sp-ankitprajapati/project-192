@@ -118,3 +118,58 @@ def test_cli_lines_show_only_new_suggestions_with_evidence():
     text = "\n".join(second_reader_lines(reading, flags))
     assert 'paragraph 1: "made a mistake"' in text and "1 model item(s) dropped" in text
     assert second_reader_json(reading, flags)["findings"][0]["checklist_agrees"] is False
+
+
+def test_provider_follows_keys_and_override(monkeypatch):
+    from p192.redpen import second_reader as sr
+
+    for name in (sr.KEY_ENV, sr.GEMINI_KEY_ENV, sr.PROVIDER_ENV):
+        monkeypatch.delenv(name, raising=False)
+    assert sr.provider() == "anthropic"
+    monkeypatch.setenv(sr.GEMINI_KEY_ENV, "g")
+    assert sr.provider() == "gemini"
+    assert sr.default_model("gemini") == "gemini-2.5-flash"
+    assert sr.transport_for("gemini") is sr.gemini_transport
+    monkeypatch.setenv(sr.KEY_ENV, "a")
+    assert sr.provider() == "anthropic"
+    monkeypatch.setenv(sr.PROVIDER_ENV, "Gemini")
+    assert sr.provider() == "gemini"
+
+
+def test_gemini_reply_text_skips_thoughts():
+    from p192.redpen.second_reader import gemini_text
+
+    reply = {
+        "candidates": [
+            {"content": {"parts": [{"text": "thinking", "thought": True}, {"text": "[]"}]}}
+        ]
+    }
+    assert gemini_text(reply) == "[]"
+    assert gemini_text({}) == ""
+
+
+def test_gemini_transport_sends_key_header_and_json_mode(monkeypatch):
+    import io
+    import urllib.request
+
+    from p192.redpen import second_reader as sr
+
+    seen = {}
+
+    def fake_urlopen(request, timeout):
+        seen["url"] = request.full_url
+        seen["key"] = request.get_header("X-goog-api-key")
+        seen["body"] = json.loads(request.data)
+        reply = {"candidates": [{"content": {"parts": [{"text": '[{"check_id": "RP003"}]'}]}}]}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setenv(sr.GEMINI_KEY_ENV, "secret")
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    text = sr.gemini_transport("sys", "prompt", "gemini-2.5-flash")
+    assert text == '[{"check_id": "RP003"}]'
+    assert seen["url"].endswith("/models/gemini-2.5-flash:generateContent")
+    assert seen["key"] == "secret"
+    assert seen["body"]["generationConfig"] == {
+        "temperature": 0,
+        "responseMimeType": "application/json",
+    }
