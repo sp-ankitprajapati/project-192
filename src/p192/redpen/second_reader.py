@@ -188,8 +188,9 @@ def gemini_transport(system: str, prompt: str, model: str) -> str:
                 raise RuntimeError(f"Gemini {model}: no reply in {GEMINI_TIMEOUT_S} s") from err
             time.sleep(wait)
         except urllib.error.HTTPError as err:
-            if err.code not in (429, 503) or wait is None:
-                detail = err.read().decode("utf-8", "replace")[:500]
+            detail = err.read().decode("utf-8", "replace")[:500]
+            daily = "per day" in detail.lower() or "PerDay" in detail
+            if err.code not in (429, 503) or wait is None or daily:
                 raise RuntimeError(f"Gemini {model}: HTTP {err.code}: {detail}") from err
             time.sleep(wait)
     raise AssertionError("unreachable")

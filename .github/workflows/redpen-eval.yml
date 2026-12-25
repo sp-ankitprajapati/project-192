@@ -31,7 +31,8 @@ jobs:
           P192_ANTHROPIC_API_KEY: ${{ secrets.P192_ANTHROPIC_API_KEY }}
           P192_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           P192_PROVIDER: ${{ secrets.P192_PROVIDER }}
-          P192_MODEL: ${{ secrets.P192_MODEL }}
+          # Flash-Lite has a much larger free daily quota than Flash (decision 0010)
+          P192_MODEL: ${{ secrets.P192_MODEL || (secrets.P192_ANTHROPIC_API_KEY == '' && 'gemini-flash-lite-latest' || '') }}
         run: |
           mkdir -p docs/runs
           out="docs/runs/redpen-eval-${GITHUB_RUN_ID}.md"
