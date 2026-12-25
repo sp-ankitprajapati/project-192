@@ -1,0 +1,120 @@
+import json
+from pathlib import Path
+
+from p192.redpen.evaluate import checklist_ids, load_cases, run, score
+from p192.redpen.report import parse_report
+from p192.redpen.second_reader import build_prompt, cached, parse_reply, read, validate
+
+REPORT = parse_report(
+    "## Root cause\nThe technician made a mistake when setting the timer.\n\n"
+    "## CAPA\nThe technician was coached by his supervisor.\n",
+    "DEV-T",
+)
+
+
+def fake(reply):
+    calls = []
+
+    def transport(system, prompt, model):
+        calls.append(prompt)
+        return reply if isinstance(reply, str) else json.dumps(reply)
+
+    transport.calls = calls
+    return transport
+
+
+def test_prompt_numbers_paragraphs_and_lists_every_check():
+    prompt = build_prompt(REPORT)
+    assert "[P1] (root_cause) The technician made a mistake" in prompt
+    for check_id in ("RP001", "RP004", "RP007"):
+        assert check_id in prompt
+
+
+def test_verified_quotes_are_kept():
+    reply = [
+        {"check_id": "RP001", "paragraph": 1, "quote": "made a  mistake", "reason": "r"},
+        {"check_id": "rp004", "paragraph": 2, "quote": "coached by his supervisor", "reason": "r"},
+        {"check_id": "RP005", "paragraph": None, "quote": None, "reason": "no check"},
+    ]
+    reading = read(REPORT, fake(reply), "m")
+    assert reading.check_ids == {"RP001", "RP004", "RP005"}
+    assert reading.rejected == ()
+
+
+def test_invented_quotes_unknown_ids_and_missing_paragraphs_are_dropped():
+    items = [
+        {"check_id": "RP001", "paragraph": 1, "quote": "the operator was careless"},
+        {"check_id": "RP006", "paragraph": 9, "quote": "retest"},
+        {"check_id": "RP099", "paragraph": None},
+        {"check_id": "RP004", "paragraph": 2},
+        "text",
+    ]
+    findings, rejected = validate(items, REPORT)
+    assert findings == []
+    assert len(rejected) == 5
+    assert any("quote not found" in r for r in rejected)
+
+
+def test_reply_with_fence_parses_and_garbage_is_reported_not_raised():
+    assert parse_reply('```json\n[{"check_id": "RP003"}]\n```') == [{"check_id": "RP003"}]
+    reading = read(REPORT, fake("I cannot help with that."), "m")
+    assert reading.findings == () and "unreadable reply" in reading.rejected[0]
+
+
+def test_duplicate_findings_collapse_to_one():
+    items = [{"check_id": "RP002"}, {"check_id": "RP002", "reason": "again"}]
+    findings, _ = validate(items, REPORT)
+    assert [f.check_id for f in findings] == ["RP002"]
+
+
+def test_cache_sends_each_prompt_once(tmp_path: Path):
+    transport = fake([])
+    wrapped = cached(transport, tmp_path)
+    read(REPORT, wrapped, "m")
+    read(REPORT, wrapped, "m")
+    assert len(transport.calls) == 1
+
+
+def test_eval_labels_load_and_checklist_scores_are_stable():
+    cases = load_cases()
+    assert len(cases) == 16
+    assert sum(len(c.expected) for c in cases) == 16
+    systems, notes = run(cases, None)
+    s = score(systems["checklist"])
+    assert (s.tp, s.fp, s.fn) == (11, 4, 5)
+    assert notes == []
+
+
+def test_union_with_a_perfect_reader_reaches_full_recall():
+    cases = load_cases()
+    expected = {c.report.doc_id: c.expected for c in cases}
+
+    class Perfect:
+        def __call__(self, report):
+            from p192.redpen.second_reader import Finding, SecondReading
+
+            ids = expected[report.doc_id]
+            return SecondReading(
+                report.doc_id, "oracle", tuple(Finding(i, None, None, "") for i in ids), ()
+            )
+
+    systems, _ = run(cases, Perfect())
+    assert score(systems["checklist + second reader"]).recall == 1.0
+    assert checklist_ids(cases[0].report) == frozenset()
+
+
+def test_cli_lines_show_only_new_suggestions_with_evidence():
+    from p192.redpen.__main__ import second_reader_json, second_reader_lines
+    from p192.redpen.checks import review
+    from p192.redpen.second_reader import Finding, SecondReading
+
+    flags = review(REPORT)
+    reading = SecondReading(
+        "DEV-T",
+        "m",
+        (Finding("RP001", 1, "made a mistake", "paraphrased human error"),),
+        ("RP006: quote not found in paragraph 1",),
+    )
+    text = "\n".join(second_reader_lines(reading, flags))
+    assert 'paragraph 1: "made a mistake"' in text and "1 model item(s) dropped" in text
+    assert second_reader_json(reading, flags)["findings"][0]["checklist_agrees"] is False

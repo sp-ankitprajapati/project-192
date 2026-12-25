@@ -1,0 +1,54 @@
+name: redpen-eval
+
+# Scores the checklist and the LLM second reader on the synthetic eval set (decision 0009) and
+# commits the report back to the branch. Start it by pushing a branch named eval/run-<anything>,
+# or by hand from the Actions tab (the report then appears in the run summary only). Needs the
+# repository secret P192_ANTHROPIC_API_KEY; P192_MODEL is optional. Only synthetic reports from
+# tests/fixtures/synthetic/eval are sent to the model.
+on:
+  push:
+    branches: ["eval/run-*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: redpen-eval-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync
+      - name: Run the evaluation
+        env:
+          P192_ANTHROPIC_API_KEY: ${{ secrets.P192_ANTHROPIC_API_KEY }}
+          P192_MODEL: ${{ secrets.P192_MODEL }}
+        run: |
+          mkdir -p docs/runs
+          out="docs/runs/redpen-eval-${GITHUB_RUN_ID}.md"
+          if [ -z "$P192_ANTHROPIC_API_KEY" ]; then
+            echo "P192_ANTHROPIC_API_KEY is not set; scoring the checklist only." | tee "$out"
+            uv run python -m p192.redpen.evaluate >> "$out"
+          else
+            uv run python -m p192.redpen.evaluate --llm --out "$out"
+            # keep the model's raw replies beside the report, so the scores can be audited
+            mkdir -p "docs/runs/redpen-eval-${GITHUB_RUN_ID}-replies"
+            cp data/processed/second_reader_cache/*.txt "docs/runs/redpen-eval-${GITHUB_RUN_ID}-replies/" 2>/dev/null || true
+          fi
+          cat "$out" >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit the report back to this branch
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/runs
+          if ! git diff --cached --quiet; then
+            git commit -m "redpen eval ${GITHUB_RUN_ID}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

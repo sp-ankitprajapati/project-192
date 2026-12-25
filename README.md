@@ -86,6 +86,11 @@ inspections and warning letters from the atlas files in `--atlas`, and under eac
 FDA cited the same observation there (`docs/decisions/0007-redpen-plant-history.md`). The report
 stays de-identified; the FEI is FDA's public facility number.
 
+Add `--second-reader` to also ask an LLM the same questions. It catches paraphrases and
+negations the checklist misses; each suggestion must quote the paragraph it rests on, and
+the quote is checked against the report before it is shown (decision 0009). Score both on the
+labelled synthetic set with `uv run python -m p192.redpen.evaluate [--llm]`.
+
 v0 checks: human error without other causes ruled out (RP001), no look at other batches or
 products (RP002), no written conclusion (RP003), training-only CAPA (RP004), no effectiveness
 check (RP005), OOS result set aside without an assignable cause (RP006), no CAPA at all (RP007).
