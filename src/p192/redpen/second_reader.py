@@ -13,7 +13,9 @@ asks a model to judge the meaning instead. Its output is never trusted as is:
 
 Findings are suggestions for a qualified reviewer, labelled with their source, never a
 quality decision (see decision 0009). Reports must be de-identified: they are sent to the
-model provider. The API key comes from P192_ANTHROPIC_API_KEY only.
+model provider. Two providers are supported (decision 0010): Anthropic, with the key in
+P192_ANTHROPIC_API_KEY, and Google Gemini, with the key in P192_GEMINI_API_KEY. P192_PROVIDER
+picks one; without it, whichever key is set is used, Anthropic first.
 """
 
 from __future__ import annotations
@@ -22,6 +24,8 @@ import hashlib
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -32,7 +36,12 @@ from p192.redpen.report import Report
 API_URL = "https://api.anthropic.com/v1/messages"
 DEFAULT_MODEL = "claude-haiku-4-5"
 KEY_ENV = "P192_ANTHROPIC_API_KEY"
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
+GEMINI_KEY_ENV = "P192_GEMINI_API_KEY"
+PROVIDER_ENV = "P192_PROVIDER"
 MODEL_ENV = "P192_MODEL"
+_RETRY_WAITS_S = (20, 40, 60)  # free tiers allow few requests a minute
 PROMPT_VERSION = "2026-12-25.1"
 
 # What each check asks, in words a model can apply. Kept in step with checks.py.
@@ -143,6 +152,63 @@ def anthropic_transport(system: str, prompt: str, model: str) -> str:
     return "".join(block.get("text", "") for block in reply.get("content", []))
 
 
+def gemini_text(reply: dict) -> str:
+    """The text of a Gemini generateContent reply (thought parts skipped)."""
+    candidates = reply.get("candidates") or []
+    if not candidates:
+        return ""
+    parts = (candidates[0].get("content") or {}).get("parts") or []
+    return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+
+
+def gemini_transport(system: str, prompt: str, model: str) -> str:
+    key = os.environ.get(GEMINI_KEY_ENV)
+    if not key:
+        raise RuntimeError(f"Set {GEMINI_KEY_ENV} to use the second reader with Gemini.")
+    body = json.dumps(
+        {
+            "systemInstruction": {"parts": [{"text": system}]},
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0, "responseMimeType": "application/json"},
+        }
+    ).encode()
+    request = urllib.request.Request(
+        GEMINI_URL.format(model=model),
+        data=body,
+        headers={"x-goog-api-key": key, "content-type": "application/json"},
+    )
+    for wait in (*_RETRY_WAITS_S, None):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response:
+                return gemini_text(json.load(response))
+        except urllib.error.HTTPError as err:
+            if err.code not in (429, 503) or wait is None:
+                raise
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def provider() -> str:
+    chosen = os.environ.get(PROVIDER_ENV, "").strip().lower()
+    if chosen:
+        if chosen not in ("anthropic", "gemini"):
+            raise RuntimeError(f"{PROVIDER_ENV} must be anthropic or gemini, not {chosen!r}")
+        return chosen
+    if os.environ.get(KEY_ENV):
+        return "anthropic"
+    if os.environ.get(GEMINI_KEY_ENV):
+        return "gemini"
+    return "anthropic"
+
+
+def default_model(name: str) -> str:
+    return GEMINI_DEFAULT_MODEL if name == "gemini" else DEFAULT_MODEL
+
+
+def transport_for(name: str) -> Transport:
+    return gemini_transport if name == "gemini" else anthropic_transport
+
+
 def cached(transport: Transport, cache_dir: Path) -> Transport:
     """Wrap a transport so the same prompt and model are only ever sent once."""
 
@@ -207,10 +273,12 @@ def validate(items: list, report: Report) -> tuple[list[Finding], list[str]]:
 
 def read(
     report: Report,
-    transport: Transport = anthropic_transport,
+    transport: Transport | None = None,
     model: str | None = None,
 ) -> SecondReading:
-    model = model or os.environ.get(MODEL_ENV) or DEFAULT_MODEL
+    name = provider()
+    transport = transport or transport_for(name)
+    model = model or os.environ.get(MODEL_ENV) or default_model(name)
     text = transport(SYSTEM, build_prompt(report), model)
     try:
         items = parse_reply(text)

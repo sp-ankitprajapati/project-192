@@ -3,7 +3,8 @@ name: redpen-eval
 # Scores the checklist and the LLM second reader on the synthetic eval set (decision 0009) and
 # commits the report back to the branch. Start it by pushing a branch named eval/run-<anything>,
 # or by hand from the Actions tab (the report then appears in the run summary only). Needs the
-# repository secret P192_ANTHROPIC_API_KEY; P192_MODEL is optional. Only synthetic reports from
+# repository secret P192_ANTHROPIC_API_KEY or GEMINI_API_KEY (Google AI Studio, free tier;
+# decision 0010); P192_PROVIDER and P192_MODEL are optional. Only synthetic reports from
 # tests/fixtures/synthetic/eval are sent to the model.
 on:
   push:
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   eval:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v6
@@ -28,12 +29,14 @@ jobs:
       - name: Run the evaluation
         env:
           P192_ANTHROPIC_API_KEY: ${{ secrets.P192_ANTHROPIC_API_KEY }}
+          P192_GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          P192_PROVIDER: ${{ secrets.P192_PROVIDER }}
           P192_MODEL: ${{ secrets.P192_MODEL }}
         run: |
           mkdir -p docs/runs
           out="docs/runs/redpen-eval-${GITHUB_RUN_ID}.md"
-          if [ -z "$P192_ANTHROPIC_API_KEY" ]; then
-            echo "P192_ANTHROPIC_API_KEY is not set; scoring the checklist only." | tee "$out"
+          if [ -z "$P192_ANTHROPIC_API_KEY" ] && [ -z "$P192_GEMINI_API_KEY" ]; then
+            echo "No model key is set; scoring the checklist only." | tee "$out"
             uv run python -m p192.redpen.evaluate >> "$out"
           else
             uv run python -m p192.redpen.evaluate --llm --out "$out"

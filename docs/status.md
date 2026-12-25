@@ -49,7 +49,8 @@ Update it when a piece of work lands.
   checks; findings are kept only when their quote is found in the cited paragraph, and are shown
   as suggestions beside the checklist (`--second-reader`). `python -m p192.redpen.evaluate`
   scores both on 16 synthetic labelled reports; the checklist alone gets precision 73%, recall
-  69%. The `redpen-eval` workflow runs the model version on GitHub Actions.
+  69%. The `redpen-eval` workflow runs the model version on GitHub Actions, with Anthropic or
+  Google Gemini (decision 0010).
 - **Plant briefs** (decision 0008). `atlas brief --fei ...` writes a one-page HTML brief of a
   plant's public FDA record, every figure sourced, for first conversations with QA teams.
   Briefs for the first 10 outreach plants were made on 2026-11-07 from `atlas-data`.

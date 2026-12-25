@@ -6,7 +6,7 @@ The set is small and written by us, with deliberate paraphrases and negations; i
 robustness to wording, not accuracy on real plant reports.
 
     python -m p192.redpen.evaluate                 # checklist only, offline
-    python -m p192.redpen.evaluate --llm           # adds the second reader (needs the key)
+    python -m p192.redpen.evaluate --llm           # adds the second reader (needs a key)
     python -m p192.redpen.evaluate --llm --out docs/runs/redpen-eval.md
 """
 
@@ -25,9 +25,10 @@ from p192.redpen.second_reader import (
     QUESTIONS,
     SecondReading,
     Transport,
-    anthropic_transport,
     cached,
+    provider,
     read,
+    transport_for,
 )
 
 EVAL_DIR = Path("tests/fixtures/synthetic/eval")
@@ -159,7 +160,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m p192.redpen.evaluate", description=__doc__)
     parser.add_argument("--folder", type=Path, default=EVAL_DIR)
     parser.add_argument("--llm", action="store_true", help="also run the LLM second reader")
-    parser.add_argument("--model", help="model id (default: P192_MODEL or claude-haiku-4-5)")
+    parser.add_argument(
+        "--model", help="model id (default: P192_MODEL, else the provider's default model)"
+    )
     parser.add_argument("--out", type=Path, help="write the Markdown report here too")
     args = parser.parse_args(argv)
 
@@ -167,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
     reader = None
     model = None
     if args.llm:
-        transport: Transport = cached(anthropic_transport, CACHE_DIR)
+        transport: Transport = cached(transport_for(provider()), CACHE_DIR)
         model = read(cases[0].report, transport, args.model).model
 
         def reader(report: Report) -> SecondReading:

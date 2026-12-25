@@ -196,9 +196,9 @@ def to_json(
 
 def second_reading(report):
     from p192.redpen.evaluate import CACHE_DIR
-    from p192.redpen.second_reader import anthropic_transport, cached, read
+    from p192.redpen.second_reader import cached, provider, read, transport_for
 
-    return read(report, cached(anthropic_transport, CACHE_DIR))
+    return read(report, cached(transport_for(provider()), CACHE_DIR))
 
 
 def second_reader_lines(reading, flags: list[Flag]) -> list[str]:
@@ -256,8 +256,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--second-reader",
         action="store_true",
-        help="also ask the LLM second reader (needs P192_ANTHROPIC_API_KEY; reports must be "
-        "de-identified, because they are sent to the model provider)",
+        help="also ask the LLM second reader (needs P192_ANTHROPIC_API_KEY or "
+        "P192_GEMINI_API_KEY; reports must be de-identified, because they are sent to the "
+        "model provider)",
     )
     args = parser.parse_args(argv)
 
