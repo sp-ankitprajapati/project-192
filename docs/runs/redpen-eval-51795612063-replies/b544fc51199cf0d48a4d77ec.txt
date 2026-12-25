@@ -1,0 +1,8 @@
+[
+  {
+    "check_id": "RP002",
+    "paragraph": null,
+    "quote": null,
+    "reason": "The report fails to assess other potentially impacted batches, explicitly stating they were not evaluated."
+  }
+]

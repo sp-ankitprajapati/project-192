@@ -1,0 +1,26 @@
+[
+  {
+    "check_id": "RP001",
+    "paragraph": 4,
+    "quote": "Human error: the operator forgot the checks.",
+    "reason": "The report assigns human error as the root cause without documenting an examination and ruling out of other potential factors like equipment, materials, method, or process."
+  },
+  {
+    "check_id": "RP004",
+    "paragraph": 5,
+    "quote": "The operator was re-trained on the in-process check SOP.",
+    "reason": "The corrective actions are limited to training and re-reading the SOP without modifying any equipment, procedures, or processes."
+  },
+  {
+    "check_id": "RP004",
+    "paragraph": 6,
+    "quote": "All press operators will read and sign the SOP again.",
+    "reason": "The preventive actions rely solely on reading and signing documents rather than implementing systemic process or procedural controls."
+  },
+  {
+    "check_id": "RP005",
+    "paragraph": null,
+    "quote": null,
+    "reason": "The report details training actions but fails to state how or when the effectiveness of these corrective actions will be assessed."
+  }
+]

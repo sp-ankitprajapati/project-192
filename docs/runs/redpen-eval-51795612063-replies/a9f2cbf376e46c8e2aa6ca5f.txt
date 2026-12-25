@@ -1,0 +1,20 @@
+[
+  {
+    "check_id": "RP002",
+    "paragraph": null,
+    "quote": null,
+    "reason": "The report fails to show that other batches or products sharing the same potential cause were assessed."
+  },
+  {
+    "check_id": "RP003",
+    "paragraph": null,
+    "quote": null,
+    "reason": "The report lacks a written conclusion detailing the determined cause, product impact, or final disposition."
+  },
+  {
+    "check_id": "RP007",
+    "paragraph": null,
+    "quote": null,
+    "reason": "The report does not record any corrective or preventive action to address the torn bag issue."
+  }
+]

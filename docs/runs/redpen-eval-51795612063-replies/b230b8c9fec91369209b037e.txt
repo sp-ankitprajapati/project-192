@@ -1,0 +1,8 @@
+[
+  {
+    "check_id": "RP006",
+    "paragraph": 2,
+    "quote": "A fresh portion of the sample was analysed again and gave 99%. The new value was reported in place of the first one.",
+    "reason": "The original out-of-specification result was replaced with a retested value without a documented assignable cause for the initial failure."
+  }
+]

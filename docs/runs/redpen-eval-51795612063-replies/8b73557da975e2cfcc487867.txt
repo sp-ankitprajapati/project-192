@@ -1,0 +1,8 @@
+[
+  {
+    "check_id": "RP001",
+    "paragraph": 4,
+    "quote": "A momentary attention lapse by the packer.",
+    "reason": "The report attributes the root cause to human error without documenting the evaluation and elimination of equipment, material, method, or process-related factors."
+  }
+]

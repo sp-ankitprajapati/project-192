@@ -1,0 +1,8 @@
+[
+  {
+    "check_id": "RP006",
+    "paragraph": 2,
+    "quote": "The two results were averaged to 76.5%, which meets the specification.",
+    "reason": "The report averaged the OOS result with a retest result without a documented assignable cause for invalidating the original result."
+  }
+]

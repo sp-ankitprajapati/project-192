@@ -1,0 +1,20 @@
+[
+  {
+    "check_id": "RP001",
+    "paragraph": 4,
+    "quote": "The technician made a mistake when setting the timer.",
+    "reason": "The report attributes the root cause to human error without documenting an evaluation of potential equipment, method, or process contributors."
+  },
+  {
+    "check_id": "RP004",
+    "paragraph": 5,
+    "quote": "The technician was coached by his supervisor on the drying step.",
+    "reason": "The sole corrective action consists of coaching rather than making systemic improvements to equipment, records, or procedures."
+  },
+  {
+    "check_id": "RP005",
+    "paragraph": null,
+    "quote": null,
+    "reason": "There is no documentation describing how or when the effectiveness of the coaching provided to the technician will be verified."
+  }
+]
