@@ -2,6 +2,7 @@
 
 uv run python -m p192.redpen report.md            # readable flags
 uv run python -m p192.redpen report.md --json     # machine-readable
+uv run python -m p192.redpen report.md --second-reader  # add LLM suggestions (decision 0009)
 """
 
 from __future__ import annotations
@@ -193,6 +194,50 @@ def to_json(
     }
 
 
+def second_reading(report):
+    from p192.redpen.evaluate import CACHE_DIR
+    from p192.redpen.second_reader import anthropic_transport, cached, read
+
+    return read(report, cached(anthropic_transport, CACHE_DIR))
+
+
+def second_reader_lines(reading, flags: list[Flag]) -> list[str]:
+    """LLM suggestions the checklist did not raise, each with its verified quote."""
+    from p192.redpen.second_reader import QUESTIONS
+
+    raised = {f.check_id for f in flags}
+    extra = [f for f in reading.findings if f.check_id not in raised]
+    lines = [
+        f"Second reader ({reading.model}): suggestions for the reviewer, not findings",
+        "-" * 72,
+    ]
+    if not extra:
+        lines.append("No issues beyond the checklist's flags.")
+    for f in extra:
+        where = f'paragraph {f.paragraph}: "{f.quote}"' if f.paragraph else "nothing in the report"
+        lines += [f"[{f.check_id}] {QUESTIONS[f.check_id]}", f"  Evidence: {where}"]
+        if f.reason:
+            lines.append(f"  Model's reason: {f.reason}")
+    agreed = sorted(raised & reading.check_ids)
+    if agreed:
+        lines.append(f"Also raised by the checklist: {', '.join(agreed)}")
+    if reading.rejected:
+        lines.append(f"{len(reading.rejected)} model item(s) dropped: evidence did not check out.")
+    return lines
+
+
+def second_reader_json(reading, flags: list[Flag]) -> dict[str, object]:
+    raised = {f.check_id for f in flags}
+    return {
+        "model": reading.model,
+        "label": "LLM suggestions for a qualified reviewer, not findings",
+        "findings": [
+            {**asdict(f), "checklist_agrees": f.check_id in raised} for f in reading.findings
+        ],
+        "dropped": list(reading.rejected),
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m p192.redpen",
@@ -208,6 +253,12 @@ def main(argv: list[str] | None = None) -> int:
         help="folder with the atlas's sites.jsonl and form483_citations.jsonl "
         "(for example india/ on the atlas-data branch)",
     )
+    parser.add_argument(
+        "--second-reader",
+        action="store_true",
+        help="also ask the LLM second reader (needs P192_ANTHROPIC_API_KEY; reports must be "
+        "de-identified, because they are sent to the model provider)",
+    )
     args = parser.parse_args(argv)
 
     history = None
@@ -221,10 +272,17 @@ def main(argv: list[str] | None = None) -> int:
     for path in args.paths:
         report = load_report(path)
         flags = review(report)
+        reading = second_reading(report) if args.second_reader else None
         if args.json:
-            results.append(to_json(report, flags, history=history))
+            result = to_json(report, flags, history=history)
+            if reading is not None:
+                result["second_reader"] = second_reader_json(reading, flags)
+            results.append(result)
         else:
-            results.append(format_text(report, flags, history=history, atlas_dir=args.atlas))
+            text = format_text(report, flags, history=history, atlas_dir=args.atlas)
+            if reading is not None:
+                text += "\n\n" + "\n".join(second_reader_lines(reading, flags))
+            results.append(text)
     if args.json:
         print(json.dumps(results, indent=2))
     else:
