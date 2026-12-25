@@ -43,6 +43,7 @@ GEMINI_KEY_ENV = "P192_GEMINI_API_KEY"
 PROVIDER_ENV = "P192_PROVIDER"
 MODEL_ENV = "P192_MODEL"
 _RETRY_WAITS_S = (20, 40, 60)  # free tiers allow few requests a minute
+GEMINI_TIMEOUT_S = 300  # thinking models can take minutes on the free tier
 PROMPT_VERSION = "2026-12-25.1"
 
 # What each check asks, in words a model can apply. Kept in step with checks.py.
@@ -180,8 +181,12 @@ def gemini_transport(system: str, prompt: str, model: str) -> str:
     )
     for wait in (*_RETRY_WAITS_S, None):
         try:
-            with urllib.request.urlopen(request, timeout=120) as response:
+            with urllib.request.urlopen(request, timeout=GEMINI_TIMEOUT_S) as response:
                 return gemini_text(json.load(response))
+        except TimeoutError as err:
+            if wait is None:
+                raise RuntimeError(f"Gemini {model}: no reply in {GEMINI_TIMEOUT_S} s") from err
+            time.sleep(wait)
         except urllib.error.HTTPError as err:
             if err.code not in (429, 503) or wait is None:
                 detail = err.read().decode("utf-8", "replace")[:500]
