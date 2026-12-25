@@ -216,3 +216,27 @@ def test_gemini_transport_retries_after_timeout(monkeypatch):
     monkeypatch.setattr(sr.time, "sleep", lambda s: None)
     assert sr.gemini_transport("s", "p", "m") == "[]"
     assert calls == [sr.GEMINI_TIMEOUT_S, sr.GEMINI_TIMEOUT_S]
+
+
+def test_gemini_daily_quota_fails_fast(monkeypatch):
+    import io
+    import urllib.error
+    import urllib.request
+
+    import pytest
+
+    from p192.redpen import second_reader as sr
+
+    calls = []
+
+    def quota(request, timeout):
+        calls.append(1)
+        body = io.BytesIO(b'{"message": "Generate content requests per day limit exceeded"}')
+        raise urllib.error.HTTPError(request.full_url, 429, "Too Many Requests", {}, body)
+
+    monkeypatch.setenv(sr.GEMINI_KEY_ENV, "k")
+    monkeypatch.setattr(urllib.request, "urlopen", quota)
+    monkeypatch.setattr(sr.time, "sleep", lambda s: None)
+    with pytest.raises(RuntimeError, match="per day"):
+        sr.gemini_transport("s", "p", "m")
+    assert calls == [1]

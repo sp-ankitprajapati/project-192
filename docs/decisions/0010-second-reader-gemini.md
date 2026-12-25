@@ -17,6 +17,11 @@ HTTP 429 or 503 the call waits 20, 40 and 60 seconds before giving up, because f
 allow few requests a minute. Validation, caching and scoring are unchanged and identical for
 both providers.
 
+Update, same day: the free tier allowed 20 requests a day for `gemini-flash-latest`
+(then `gemini-3.8-flash`), which the first runs used up. The eval workflow now defaults to
+`gemini-flash-lite-latest`, whose free daily quota is separate and larger, and a daily-quota
+429 fails at once instead of being retried.
+
 ## Consequences
 
 - Results name the model that produced them, so scores from different providers are never mixed.
