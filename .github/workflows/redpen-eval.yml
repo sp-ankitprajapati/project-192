@@ -39,6 +39,11 @@ jobs:
             echo "No model key is set; scoring the checklist only." | tee "$out"
             uv run python -m p192.redpen.evaluate >> "$out"
           else
+            if [ -z "$P192_ANTHROPIC_API_KEY" ] && [ -z "$P192_MODEL" ]; then
+              # Gemini model names change often: use the first flash model this key can call
+              P192_MODEL=$(uv run python -m p192.redpen.second_reader pick-gemini-model)
+              export P192_MODEL
+            fi
             uv run python -m p192.redpen.evaluate --llm --out "$out"
             # keep the model's raw replies beside the report, so the scores can be audited
             mkdir -p "docs/runs/redpen-eval-${GITHUB_RUN_ID}-replies"

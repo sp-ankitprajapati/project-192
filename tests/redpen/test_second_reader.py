@@ -128,7 +128,7 @@ def test_provider_follows_keys_and_override(monkeypatch):
     assert sr.provider() == "anthropic"
     monkeypatch.setenv(sr.GEMINI_KEY_ENV, "g")
     assert sr.provider() == "gemini"
-    assert sr.default_model("gemini") == "gemini-2.5-flash"
+    assert sr.default_model("gemini") == "gemini-flash-latest"
     assert sr.transport_for("gemini") is sr.gemini_transport
     monkeypatch.setenv(sr.KEY_ENV, "a")
     assert sr.provider() == "anthropic"
@@ -173,3 +173,24 @@ def test_gemini_transport_sends_key_header_and_json_mode(monkeypatch):
         "temperature": 0,
         "responseMimeType": "application/json",
     }
+
+
+def test_gemini_candidates_prefer_newest_full_flash_text_models():
+    from p192.redpen.second_reader import gemini_candidates
+
+    gen = ["generateContent"]
+    models = [
+        {"name": "models/gemini-2.5-flash", "supportedGenerationMethods": gen},
+        {"name": "models/gemini-3.6-flash", "supportedGenerationMethods": gen},
+        {"name": "models/gemini-3.5-flash-lite", "supportedGenerationMethods": gen},
+        {"name": "models/gemini-3.6-flash-tts", "supportedGenerationMethods": gen},
+        {"name": "models/gemini-3.6-pro", "supportedGenerationMethods": gen},
+        {"name": "models/gemini-flash-latest", "supportedGenerationMethods": gen},
+        {"name": "models/text-embedding-9", "supportedGenerationMethods": ["embedContent"]},
+    ]
+    assert gemini_candidates(models) == [
+        "gemini-flash-latest",
+        "gemini-3.6-flash",
+        "gemini-2.5-flash",
+        "gemini-3.5-flash-lite",
+    ]
