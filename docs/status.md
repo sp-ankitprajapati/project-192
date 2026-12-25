@@ -1,6 +1,6 @@
 # Status and next steps
 
-Updated 2026-11-07. CLAUDE.md imports this file, so every Claude Code session starts with it.
+Updated 2026-12-25. CLAUDE.md imports this file, so every Claude Code session starts with it.
 Update it when a piece of work lands.
 
 ## Done
@@ -45,6 +45,11 @@ Update it when a piece of work lands.
   downloaded no letters and made three requests to FDA.
 - **FDA downloads** run on GitHub Actions (`atlas-run`; decision 0002), because cloud Claude
   sessions on claude.ai cannot reach fda.gov.
+- **Red pen second reader** (decision 0009). An LLM reads the report for the same seven
+  checks; findings are kept only when their quote is found in the cited paragraph, and are shown
+  as suggestions beside the checklist (`--second-reader`). `python -m p192.redpen.evaluate`
+  scores both on 16 synthetic labelled reports; the checklist alone gets precision 73%, recall
+  69%. The `redpen-eval` workflow runs the model version on GitHub Actions.
 - **Plant briefs** (decision 0008). `atlas brief --fei ...` writes a one-page HTML brief of a
   plant's public FDA record, every figure sourced, for first conversations with QA teams.
   Briefs for the first 10 outreach plants were made on 2026-11-07 from `atlas-data`.
