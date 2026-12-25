@@ -89,7 +89,9 @@ stays de-identified; the FEI is FDA's public facility number.
 Add `--second-reader` to also ask an LLM the same questions. It catches paraphrases and
 negations the checklist misses; each suggestion must quote the paragraph it rests on, and
 the quote is checked against the report before it is shown (decision 0009). Score both on the
-labelled synthetic set with `uv run python -m p192.redpen.evaluate [--llm]`.
+labelled synthetic set with `uv run python -m p192.redpen.evaluate [--llm]`. On 16 labelled
+synthetic reports: checklist precision 73% / recall 69%; second reader (Gemini Flash-Lite)
+100% / 81%; both together 80% / 100%.
 
 v0 checks: human error without other causes ruled out (RP001), no look at other batches or
 products (RP002), no written conclusion (RP003), training-only CAPA (RP004), no effectiveness

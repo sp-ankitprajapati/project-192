@@ -41,8 +41,19 @@ to wording, not accuracy on real plant reports. The `redpen-eval` workflow runs 
 model on GitHub Actions (push a branch `eval/run-<n>`) and commits the report and raw replies
 to `docs/runs/`.
 
-Checklist alone, 2026-12-25: precision 73%, recall 69% (11 of 16 caught, 4 false flags).
-Model results: see the latest `docs/runs/redpen-eval-*.md`.
+Results, 2026-12-25 (eval run 51795612063, second reader `gemini-flash-lite-latest`; report
+in `docs/runs/redpen-eval-51795612063.md`):
+
+| System | Precision | Recall | F1 | TP | FP | FN |
+| --- | --- | --- | --- | --- | --- | --- |
+| checklist | 73% | 69% | 0.71 | 11 | 4 | 5 |
+| second reader | 100% | 81% | 0.90 | 13 | 0 | 3 |
+| checklist + second reader | 80% | 100% | 0.89 | 16 | 4 | 0 |
+
+The second reader caught every paraphrase and negation the checklist missed (RP001, RP002,
+RP004, RP006) and raised no false flags; no item was dropped by validation. It missed two
+"no CAPA at all" cases (RP007) and one missing conclusion (RP003), which the checklist caught.
+The two are complementary: rules for absences, the model for meaning.
 
 ## Consequences
 

@@ -48,8 +48,8 @@ Update it when a piece of work lands.
 - **Red pen second reader** (decision 0009). An LLM reads the report for the same seven
   checks; findings are kept only when their quote is found in the cited paragraph, and are shown
   as suggestions beside the checklist (`--second-reader`). `python -m p192.redpen.evaluate`
-  scores both on 16 synthetic labelled reports; the checklist alone gets precision 73%, recall
-  69%. The `redpen-eval` workflow runs the model version on GitHub Actions, with Anthropic or
+  scores both on 16 synthetic labelled reports: checklist precision 73% / recall 69%; second
+  reader (Gemini Flash-Lite) 100% / 81%; both together 80% / 100% (eval run 51795612063). The `redpen-eval` workflow runs the model version on GitHub Actions, with Anthropic or
   Google Gemini (decision 0010).
 - **Plant briefs** (decision 0008). `atlas brief --fei ...` writes a one-page HTML brief of a
   plant's public FDA record, every figure sourced, for first conversations with QA teams.
@@ -70,7 +70,10 @@ Update it when a piece of work lands.
   `feat/atlas-actions-run`, `docs/status-handoff`, `feat/redpen-precedents`,
   `feat/form483-baseline`, `feat/dashboard-citations`, `feat/atlas-weekly`,
   `fix/redpen-examples`, `docs/status-phase0`, `fix/form483-join`, `feat/redpen-plant-history`,
-  `feat/atlas-brief`. Keep `atlas-data`, `atlas/run-5` (the source
+  `feat/atlas-brief`, `feat/redpen-second-reader`, `feat/second-reader-gemini`,
+  `fix/gemini-model-pick`, `fix/gemini-timeout`, `fix/gemini-quota`, `docs/eval-results`,
+  `eval/run-1` to `eval/run-4` (failed or checklist-only runs). Keep `eval/run-5` (the run behind
+  decision 0009's results), and keep `atlas-data`, `atlas/run-5` (the source
   named in decision 0003) and `atlas/run-6` (FY2021 to FY2024 Inspection Observations files).
 
 ## Working in a Claude Code cloud session (the Code tab)
